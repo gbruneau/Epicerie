@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
+import NewProductDialog from '@/components/NewProductDialog.vue'
 import { ownGroups } from '@/share'
 import { registerShare } from '@/toolbar'
 import { searchProducts } from '@/search'
@@ -12,16 +13,18 @@ import {
   groupedItems,
   onList,
   removeItem,
-  sortedCategories,
   state,
 } from '@/store'
 
 const name = ref('')
-const newCategory = ref('')
+// A name that is not a product yet opens the new product dialog. The
+// category chosen last time is offered first.
+const newName = ref(null)
+const LAST_CATEGORY = 'epicerie:derniere-categorie'
+const lastCategory = ref(sessionStorage.getItem(LAST_CATEGORY) ?? '')
 const nameInput = ref(null)
 
 const match = computed(() => (name.value.trim() ? findProductByName(name.value) : null))
-const isNew = computed(() => name.value.trim() !== '' && !match.value)
 // Suggestions under the box: accents, capitals and apostrophes don't matter.
 const suggestions = computed(() => (name.value.trim() ? searchProducts(state.products, name.value, 8) : []))
 const highlighted = ref(-1)
@@ -55,11 +58,30 @@ registerShare({ groups: ownGroups, enabled: () => state.items.length > 0 })
 
 function add() {
   if (listOpen.value && highlighted.value >= 0) return pick(suggestions.value[highlighted.value])
-  const product = match.value ?? addProduct(name.value, newCategory.value || null)
-  if (!product) return
+  if (!name.value.trim()) return
+  showSuggestions.value = false
+  if (match.value) return addAndClear(match.value)
+  newName.value = name.value
+}
+
+function addAndClear(product) {
   addItem(product.id)
   name.value = ''
-  showSuggestions.value = false
+  nameInput.value?.focus()
+}
+
+function addNew({ name: productName, categoryId }) {
+  const product = addProduct(productName, categoryId)
+  if (categoryId) {
+    lastCategory.value = categoryId
+    sessionStorage.setItem(LAST_CATEGORY, categoryId)
+  }
+  newName.value = null
+  if (product) addAndClear(product)
+}
+
+function cancelNew() {
+  newName.value = null
   nameInput.value?.focus()
 }
 </script>
@@ -102,14 +124,15 @@ function add() {
         </ul>
       </div>
       <button type="submit" :disabled="!name.trim()">Ajouter</button>
-      <label v-if="isNew && !listOpen" class="add__new">
-        Nouveau produit, dans la catégorie
-        <select v-model="newCategory">
-          <option value="">Sans catégorie</option>
-          <option v-for="c in sortedCategories" :key="c.id" :value="c.id">{{ c.name }}</option>
-        </select>
-      </label>
     </form>
+
+    <NewProductDialog
+      v-if="newName !== null"
+      :name="newName"
+      :category-id="lastCategory"
+      @add="addNew"
+      @cancel="cancelNew"
+    />
 
     <p v-if="!groupedItems.length" class="empty">
       La liste est vide. Ajoutez un produit ci-dessus.
@@ -192,15 +215,6 @@ function add() {
   color: var(--muted);
   font-size: 0.8rem;
   white-space: nowrap;
-}
-.add__new {
-  flex-basis: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9rem;
-  color: var(--muted);
 }
 .group + .group {
   margin-top: 1.25rem;

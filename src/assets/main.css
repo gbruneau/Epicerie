@@ -133,3 +133,58 @@ button.icon.danger:hover {
   align-items: center;
   gap: 0.4rem;
 }
+
+/* Modal dialogs (<dialog> opened with showModal). */
+.dialog {
+  width: min(30rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+}
+.dialog::backdrop {
+  background: rgba(10, 20, 22, 0.55);
+}
+.dialog[open] {
+  animation: dialog-pop 0.15s ease-out;
+}
+@keyframes dialog-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+.dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.dialog__head h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.dialog__head h2 svg {
+  color: var(--accent);
+}
+.dialog__x {
+  display: flex;
+  padding: 0.35rem;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+}
+.dialog__x:hover {
+  background: var(--line);
+  color: var(--text);
+}
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}

@@ -55,13 +55,13 @@ function selectAll(event) {
 </script>
 
 <template>
-  <dialog ref="dialog" class="share-box" aria-labelledby="share-title" @close="close" @click="backdrop">
-    <div class="share-box__head">
+  <dialog ref="dialog" class="dialog share-box" aria-labelledby="share-title" @close="close" @click="backdrop">
+    <div class="dialog__head">
       <h2 id="share-title" class="with-icon">
         <AppIcon name="share" :size="20" />
         {{ shareSource?.reply ? 'Renvoyer cette liste' : 'Partager ma liste' }}
       </h2>
-      <button type="button" class="share-box__x" title="Fermer" aria-label="Fermer" @click="close">
+      <button type="button" class="dialog__x" title="Fermer" aria-label="Fermer" @click="close">
         <AppIcon name="close" :size="20" />
       </button>
     </div>
@@ -101,50 +101,6 @@ function selectAll(event) {
 </template>
 
 <style scoped>
-.share-box {
-  width: min(30rem, calc(100vw - 2rem));
-  margin: auto;
-  padding: 1rem 1.1rem 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
-}
-.share-box::backdrop {
-  background: rgba(10, 20, 22, 0.55);
-}
-.share-box[open] {
-  animation: pop 0.15s ease-out;
-}
-@keyframes pop {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
-  }
-}
-.share-box__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-h2 {
-  margin: 0;
-  font-size: 1.1rem;
-}
-.share-box__x {
-  display: flex;
-  padding: 0.35rem;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-}
-.share-box__x:hover {
-  background: var(--line);
-  color: var(--text);
-}
 h2 :deep(svg) {
   color: var(--accent);
 }
