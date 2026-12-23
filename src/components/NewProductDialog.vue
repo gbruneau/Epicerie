@@ -1,7 +1,7 @@
 <script setup>
-// Dialog shown when a name typed on the list is not a known product: the
-// name can be corrected and a category chosen before it is added to the
-// products and to the list.
+// Dialog for a new product: the name can be corrected and a category chosen.
+// From the list (toList), it is added to the products and to the list; from
+// Settings, only to the products, and an existing name can't be added again.
 import { computed, onMounted, ref } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { findProductByName, sortedCategories } from '@/store'
@@ -10,6 +10,7 @@ import { t } from '@/i18n'
 const props = defineProps({
   name: { type: String, required: true },
   categoryId: { type: String, default: '' },
+  toList: { type: Boolean, default: true },
 })
 const emit = defineEmits(['add', 'cancel'])
 
@@ -30,8 +31,10 @@ onMounted(() => {
   nameInput.value?.select()
 })
 
+const blocked = computed(() => !name.value.trim() || (!props.toList && !!existing.value))
+
 function submit() {
-  if (!name.value.trim()) return
+  if (blocked.value) return
   emit('add', { name: name.value.trim(), categoryId: category.value || null })
 }
 
@@ -60,14 +63,15 @@ function backdrop(event) {
       </select>
 
       <p v-if="!name.trim()" class="note error">{{ t('np.empty') }}</p>
+      <p v-else-if="existing && !toList" class="note error">{{ t('prod.exists', { name: existing.name }) }}</p>
       <p v-else-if="existing" class="note">
         {{ t('np.exists', { name: existing.name, category: existingCategory }) }}
       </p>
-      <p v-else class="note">{{ t('np.willAdd') }}</p>
+      <p v-else class="note">{{ t(toList ? 'np.willAdd' : 'np.willAddProduct') }}</p>
 
       <div class="dialog__actions">
-        <button type="submit" class="with-icon" :disabled="!name.trim()">
-          <AppIcon name="cart" :size="18" /> {{ t('np.addToList') }}
+        <button type="submit" class="with-icon" :disabled="blocked">
+          <AppIcon :name="toList ? 'cart' : 'add'" :size="18" /> {{ t(toList ? 'np.addToList' : 'common.add') }}
         </button>
         <button type="button" class="secondary" @click="emit('cancel')">{{ t('common.cancel') }}</button>
       </div>

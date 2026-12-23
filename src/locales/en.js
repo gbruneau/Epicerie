@@ -77,11 +77,11 @@ export default {
   'np.empty': 'The name can’t be empty.',
   'np.exists': '“{name}” already exists ({category}): it will be added to the list as is.',
   'np.willAdd': 'It will be added to your products and to your list.',
+  'np.willAddProduct': 'It will be added to your products.',
   'np.addToList': 'Add to the list',
 
   // Settings: products
-  'prod.newPh': 'New product',
-  'prod.newCategory': 'Category of the new product',
+  'prod.newBtn': 'New product',
   'prod.search': 'Search products…',
   'prod.searchAria': 'Search',
   'prod.none': 'No products.',
@@ -190,7 +190,7 @@ export default {
       title: 'Settings',
       icon: 'gear',
       topics: [
-        { icons: ['search'], name: 'Products', text: 'Add products with their category. The search filters the list, also ignoring accents.' },
+        { icons: ['search'], name: 'Products', text: 'The New product button opens a window to give the name and category. The search filters the list, also ignoring accents.' },
         { icons: ['add'], name: 'Add to the list', text: 'A product’s + puts it on your list. If it is already there, its quantity goes up by 1 (“2” becomes “3”, “2 L” becomes “3 L”). A badge shows the quantity on the list.' },
         { icons: ['pencil'], name: 'Edit', text: 'The pencil lets you rename a product or change its category.' },
         { icons: ['sortAlpha'], name: 'Alphabetical order', text: 'Categories are sorted from A to Z.' },

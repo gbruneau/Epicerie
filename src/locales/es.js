@@ -77,11 +77,11 @@ export default {
   'np.empty': 'El nombre no puede estar vacío.',
   'np.exists': '«{name}» ya existe ({category}): se añadirá a la lista tal cual.',
   'np.willAdd': 'Se añadirá a sus productos y a su lista.',
+  'np.willAddProduct': 'Se añadirá a sus productos.',
   'np.addToList': 'Añadir a la lista',
 
   // Settings: products
-  'prod.newPh': 'Nuevo producto',
-  'prod.newCategory': 'Categoría del nuevo producto',
+  'prod.newBtn': 'Nuevo producto',
   'prod.search': 'Buscar un producto…',
   'prod.searchAria': 'Buscar',
   'prod.none': 'Ningún producto.',
@@ -190,7 +190,7 @@ export default {
       title: 'Ajustes',
       icon: 'gear',
       topics: [
-        { icons: ['search'], name: 'Productos', text: 'Añada productos con su categoría. La búsqueda filtra la lista, también sin tener en cuenta los acentos.' },
+        { icons: ['search'], name: 'Productos', text: 'El botón Nuevo producto abre una ventana para indicar el nombre y la categoría. La búsqueda filtra la lista, también sin tener en cuenta los acentos.' },
         { icons: ['add'], name: 'Añadir a la lista', text: 'El + de un producto lo pone en su lista. Si ya está, su cantidad aumenta en 1 («2» pasa a «3», «2 L» pasa a «3 L»). Una pastilla muestra la cantidad en la lista.' },
         { icons: ['pencil'], name: 'Modificar', text: 'El lápiz permite cambiar el nombre de un producto o su categoría.' },
         { icons: ['sortAlpha'], name: 'Orden alfabético', text: 'Las categorías se ordenan de la A a la Z.' },

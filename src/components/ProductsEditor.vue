@@ -1,5 +1,6 @@
 <script setup>
 import AppIcon from '@/components/AppIcon.vue'
+import NewProductDialog from '@/components/NewProductDialog.vue'
 import { matchScore } from '@/search'
 import { computed, nextTick, ref } from 'vue'
 import { t } from '@/i18n'
@@ -16,10 +17,10 @@ import {
   state,
 } from '@/store'
 
-const newName = ref('')
-const newCategory = ref('')
 const filter = ref('')
-const message = ref('')
+// The new product dialog; the category chosen last time is offered first.
+const adding = ref(false)
+const newCategory = ref('')
 
 /** Products grouped by category (in category order), filtered by the search box. */
 const groups = computed(() => {
@@ -34,15 +35,11 @@ const groups = computed(() => {
     .filter((g) => g.products.length)
 })
 
-function add() {
-  if (findProductByName(newName.value)) {
-    message.value = t('prod.exists', { name: newName.value.trim() })
-    return
-  }
-  if (addProduct(newName.value, newCategory.value || null)) {
-    newName.value = ''
-    message.value = ''
-  }
+function add({ name, categoryId }) {
+  if (findProductByName(name)) return
+  addProduct(name, categoryId)
+  newCategory.value = categoryId ?? ''
+  adding.value = false
 }
 
 // ---- Editing one product (pencil icon) ----------------------------------
@@ -88,17 +85,21 @@ function remove(product) {
 
 <template>
   <section class="card">
-    <form class="row" @submit.prevent="add">
-      <input v-model="newName" :placeholder="t('prod.newPh')" :aria-label="t('prod.newPh')" @input="message = ''" />
-      <select v-model="newCategory" :aria-label="t('prod.newCategory')">
-        <option value="">{{ t('common.noCategory') }}</option>
-        <option v-for="c in sortedCategories" :key="c.id" :value="c.id">{{ c.name }}</option>
-      </select>
-      <button type="submit" :disabled="!newName.trim()">{{ t('common.add') }}</button>
-    </form>
-    <p v-if="message" class="message">{{ message }}</p>
+    <div class="tools">
+      <input v-model="filter" class="filter" type="search" :placeholder="t('prod.search')" :aria-label="t('prod.searchAria')" />
+      <button type="button" class="with-icon" @click="adding = true">
+        <AppIcon name="add" :size="20" /> {{ t('prod.newBtn') }}
+      </button>
+    </div>
 
-    <input v-model="filter" class="filter" type="search" :placeholder="t('prod.search')" :aria-label="t('prod.searchAria')" />
+    <NewProductDialog
+      v-if="adding"
+      :name="filter"
+      :category-id="newCategory"
+      :to-list="false"
+      @add="add"
+      @cancel="adding = false"
+    />
 
     <p v-if="!groups.length" class="hint">{{ t('prod.none') }}</p>
     <div v-for="group in groups" :key="group.id" class="group">
@@ -161,9 +162,15 @@ function remove(product) {
 </template>
 
 <style scoped>
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
 .filter {
-  width: 100%;
-  margin: 1rem 0 0.5rem;
+  flex: 1 1 10rem;
+  min-width: 0;
 }
 .message {
   color: var(--danger);
