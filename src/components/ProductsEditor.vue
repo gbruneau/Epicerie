@@ -1,5 +1,6 @@
 <script setup>
 import AppIcon from '@/components/AppIcon.vue'
+import { matchScore } from '@/search'
 import { computed, nextTick, ref } from 'vue'
 import {
   addProduct,
@@ -19,8 +20,8 @@ const message = ref('')
 
 /** Products grouped by category (in category order), filtered by the search box. */
 const groups = computed(() => {
-  const q = filter.value.trim().toLocaleLowerCase('fr')
-  const shown = state.products.filter((p) => !q || p.name.toLocaleLowerCase('fr').includes(q))
+  const q = filter.value.trim()
+  const shown = state.products.filter((p) => !q || matchScore(p.name, q))
   const known = new Set(state.categories.map((c) => c.id))
   return [
     ...sortedCategories.value.map((c) => ({ id: c.id, name: c.name, products: shown.filter((p) => p.categoryId === c.id) })),

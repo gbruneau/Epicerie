@@ -5,29 +5,31 @@ import AppIcon from '@/components/AppIcon.vue'
 const SECTIONS = [
   {
     title: 'Ma liste',
+    icon: 'cart',
     topics: [
-      { icons: ['add'], name: 'Ajouter', text: 'Tapez le nom d’un produit et touchez Ajouter. Des suggestions viennent de votre liste de produits. Un nom inconnu devient un nouveau produit : choisissez sa catégorie.' },
+      { icons: ['cart'], name: 'Ma liste', text: 'Le panier en haut de l’écran ramène à votre liste, d’où que vous soyez.' },
+      { icons: ['add'], name: 'Ajouter', text: 'Tapez le nom d’un produit et touchez Ajouter. Dès les premières lettres, vos produits sont suggérés, sans tenir compte des accents ni des majuscules (« era » trouve « Sirop d’érable »). Un nom inconnu devient un nouveau produit : choisissez sa catégorie.' },
       { icons: ['checkbox'], name: 'Cocher', text: 'Cochez un article quand il est dans le panier. Il est barré et passe au bas de sa catégorie.' },
       { text: 'La quantité commence à 1. Écrivez ce que vous voulez : « 6 », « 2 L », « 500 g »…', name: 'Quantité', badge: 'Qté' },
       { icons: ['close'], name: 'Retirer', text: 'Retire l’article de la liste. Le produit reste dans vos réglages.' },
       { icons: ['sweep'], name: 'Retirer les articles cochés', text: 'Vide le panier : retire d’un coup tout ce qui est coché.' },
-      { icons: ['newList'], name: 'Nouvelle liste', text: 'Repart d’une liste vide. Vos produits et catégories sont conservés.' },
+      { icons: ['newList'], name: 'Nouvelle liste', text: 'Ce bouton, en haut à gauche, repart d’une liste vide. Vos produits et catégories sont conservés.' },
     ],
   },
   {
     title: 'Partager',
     topics: [
-      { icons: ['share'], name: 'Partager', text: 'Crée un lien qui contient toute la liste et le copie dans le presse-papiers. Collez-le dans un courriel ou un texto.' },
-      { icons: ['checkbox'], name: 'Liste reçue', text: 'La personne qui ouvre le lien peut seulement cocher les articles et changer les quantités. Elle ne peut rien ajouter ni retirer.' },
+      { icons: ['share'], name: 'Partager', text: 'Le bouton de partage, en haut à droite, ouvre le partage. Écrivez un court message si vous voulez, puis touchez Copier le lien : le lien contient toute la liste et votre message. Collez-le dans un courriel ou un texto.' },
+      { icons: ['checkbox'], name: 'Liste reçue', text: 'La personne qui ouvre le lien voit votre message en haut de la liste. Elle peut seulement cocher les articles et changer les quantités. Elle ne peut rien ajouter ni retirer.' },
       { icons: ['lock'], name: 'Déjà coché', text: 'Un article déjà coché dans le lien reste coché.' },
-      { icons: ['share'], name: 'Renvoyer cette liste', text: 'Sur une liste reçue, crée un nouveau lien avec les changements, pour la renvoyer.' },
+      { icons: ['share'], name: 'Renvoyer cette liste', text: 'Sur une liste reçue, le même bouton de partage crée un nouveau lien avec les changements et, au besoin, une réponse.' },
     ],
   },
   {
     title: 'Réglages',
     icon: 'gear',
     topics: [
-      { icons: ['search'], name: 'Produits', text: 'Ajoutez des produits avec leur catégorie. La recherche filtre la liste.' },
+      { icons: ['search'], name: 'Produits', text: 'Ajoutez des produits avec leur catégorie. La recherche filtre la liste, elle aussi sans tenir compte des accents.' },
       { icons: ['pencil'], name: 'Modifier', text: 'Le crayon permet de renommer un produit ou de changer sa catégorie.' },
       { icons: ['sortAlpha'], name: 'Ordre alphabétique', text: 'Les catégories sont classées de A à Z.' },
       { icons: ['grip'], name: 'Ordre personnalisé', text: 'Faites glisser une catégorie par sa poignée pour suivre l’ordre des allées de votre épicerie. Cet ordre est conservé si vous passez en ordre alphabétique.' },

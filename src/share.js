@@ -1,5 +1,5 @@
 // Sharing a list by link. The list (categories in order, items with their
-// quantity and checked state) is compressed and put in the link itself, so
+// quantity and checked state) and an optional short message are compressed and put in the link itself, so
 // nothing is stored on a server:  https://…/#/partage?l=<data>
 import { reactive, watch } from 'vue'
 import { groupedItems } from '@/store'
@@ -22,22 +22,26 @@ async function pipe(bytes, stream) {
   return new Uint8Array(await out.arrayBuffer())
 }
 
-/** Groups → compact JSON → deflate → base64url. */
-export async function encodeList(groups) {
+export const MESSAGE_MAX = 200
+
+/** Groups (+ message) → compact JSON → deflate → base64url. */
+export async function encodeList(groups, message = '') {
   const data = {
     v: 1,
     c: groups.map((g) => [g.name, g.items.map((i) => [i.name, i.quantity, i.done ? 1 : 0])]),
   }
+  message = message.trim().slice(0, MESSAGE_MAX)
+  if (message) data.m = message
   const bytes = new TextEncoder().encode(JSON.stringify(data))
   return toBase64Url(await pipe(bytes, new CompressionStream('deflate-raw')))
 }
 
-/** The reverse of encodeList. Throws if the link is damaged. */
+/** The reverse of encodeList: { message, groups }. Throws if the link is damaged. */
 export async function decodeList(text) {
   const bytes = await pipe(fromBase64Url(text), new DecompressionStream('deflate-raw'))
   const data = JSON.parse(new TextDecoder().decode(bytes))
   if (data?.v !== 1 || !Array.isArray(data.c)) throw new Error('bad list')
-  return data.c.map(([name, items]) => ({
+  const groups = data.c.map(([name, items]) => ({
     name: String(name || 'Sans catégorie'),
     items: (Array.isArray(items) ? items : []).map(([n, q, d]) => ({
       name: String(n),
@@ -45,6 +49,7 @@ export async function decodeList(text) {
       done: !!d,
     })),
   }))
+  return { message: typeof data.m === 'string' ? data.m.slice(0, MESSAGE_MAX) : '', groups }
 }
 
 /** The user's own list, in the groups shown on the list page. */
@@ -55,9 +60,9 @@ export function ownGroups() {
   }))
 }
 
-export async function shareLink(groups) {
+export async function shareLink(groups, message = '') {
   const base = location.href.split('#')[0]
-  return `${base}#/partage?l=${await encodeList(groups)}`
+  return `${base}#/partage?l=${await encodeList(groups, message)}`
 }
 
 // ---- Copying ---------------------------------------------------------------
@@ -101,21 +106,23 @@ function hash(text) {
   return (h >>> 0).toString(36)
 }
 
+/** The shared list for a link: { message, groups }, with this device's changes. */
 export async function openShared(data) {
   const key = KEY + hash(data)
-  let groups
+  let saved
   try {
-    groups = JSON.parse(localStorage.getItem(key))
+    saved = JSON.parse(localStorage.getItem(key))
   } catch {
-    groups = null
+    saved = null
   }
-  if (!Array.isArray(groups)) {
-    groups = (await decodeList(data)).map((g) => ({
-      ...g,
-      items: g.items.map((i) => ({ ...i, locked: i.done })),
-    }))
+  if (!Array.isArray(saved?.groups)) {
+    const { message, groups } = await decodeList(data)
+    saved = {
+      message,
+      groups: groups.map((g) => ({ ...g, items: g.items.map((i) => ({ ...i, locked: i.done })) })),
+    }
   }
-  const list = reactive(groups)
+  const list = reactive(saved)
   watch(list, () => save(key, list), { deep: true })
   save(key, list)
   return list

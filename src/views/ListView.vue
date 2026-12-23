@@ -1,15 +1,16 @@
 <script setup>
 import { computed, ref } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
-import ShareBox from '@/components/ShareBox.vue'
 import { ownGroups } from '@/share'
+import { registerShare } from '@/toolbar'
+import { searchProducts } from '@/search'
 import {
   addItem,
   addProduct,
   clearDone,
-  newList,
   findProductByName,
   groupedItems,
+  onList,
   removeItem,
   sortedCategories,
   state,
@@ -21,20 +22,44 @@ const nameInput = ref(null)
 
 const match = computed(() => (name.value.trim() ? findProductByName(name.value) : null))
 const isNew = computed(() => name.value.trim() !== '' && !match.value)
-const productNames = computed(() => [...state.products].map((p) => p.name).sort((a, b) => a.localeCompare(b, 'fr')))
+// Suggestions under the box: accents, capitals and apostrophes don't matter.
+const suggestions = computed(() => (name.value.trim() ? searchProducts(state.products, name.value, 8) : []))
+const highlighted = ref(-1)
+const showSuggestions = ref(false)
+const listOpen = computed(() => showSuggestions.value && suggestions.value.length > 0 && !(suggestions.value.length === 1 && match.value))
+
+function typed() {
+  showSuggestions.value = true
+  highlighted.value = -1
+}
+
+// Arrow keys move through the suggestions; -1 means back to what was typed.
+function moveHighlight(step) {
+  if (!listOpen.value) return
+  const n = suggestions.value.length
+  const next = highlighted.value + step
+  highlighted.value = next < -1 ? n - 1 : next >= n ? -1 : next
+}
+
+function pick(product) {
+  addItem(product.id)
+  name.value = ''
+  showSuggestions.value = false
+  highlighted.value = -1
+  nameInput.value?.focus()
+}
 const doneCount = computed(() => state.items.filter((i) => i.done).length)
 const leftCount = computed(() => state.items.length - doneCount.value)
 
-function startNewList() {
-  const n = state.items.length
-  if (confirm(`Commencer une nouvelle liste ? Les ${n} article(s) de la liste actuelle seront retirés.`)) newList()
-}
+registerShare({ groups: ownGroups, enabled: () => state.items.length > 0 })
 
 function add() {
+  if (listOpen.value && highlighted.value >= 0) return pick(suggestions.value[highlighted.value])
   const product = match.value ?? addProduct(name.value, newCategory.value || null)
   if (!product) return
   addItem(product.id)
   name.value = ''
+  showSuggestions.value = false
   nameInput.value?.focus()
 }
 </script>
@@ -42,19 +67,42 @@ function add() {
 <template>
   <section>
     <form class="add" @submit.prevent="add">
-      <input
-        ref="nameInput"
-        v-model="name"
-        list="products"
-        placeholder="Ajouter un produit…"
-        aria-label="Produit à ajouter"
-        autocomplete="off"
-      />
-      <datalist id="products">
-        <option v-for="n in productNames" :key="n" :value="n" />
-      </datalist>
+      <div class="add__box">
+        <input
+          ref="nameInput"
+          v-model="name"
+          placeholder="Ajouter un produit…"
+          aria-label="Produit à ajouter"
+          autocomplete="off"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="suggestions"
+          :aria-expanded="listOpen"
+          :aria-activedescendant="highlighted >= 0 ? 'suggestion-' + highlighted : undefined"
+          @input="typed"
+          @focus="showSuggestions = true"
+          @blur="showSuggestions = false"
+          @keydown.down.prevent="moveHighlight(1)"
+          @keydown.up.prevent="moveHighlight(-1)"
+          @keydown.esc="showSuggestions = false"
+        />
+        <ul v-if="listOpen" id="suggestions" class="suggestions" role="listbox">
+          <li
+            v-for="(product, i) in suggestions"
+            :id="'suggestion-' + i"
+            :key="product.id"
+            role="option"
+            :aria-selected="i === highlighted"
+            :class="{ highlighted: i === highlighted }"
+            @mousedown.prevent="pick(product)"
+          >
+            <span>{{ product.name }}</span>
+            <small v-if="onList(product.id)">sur la liste</small>
+          </li>
+        </ul>
+      </div>
       <button type="submit" :disabled="!name.trim()">Ajouter</button>
-      <label v-if="isNew" class="add__new">
+      <label v-if="isNew && !listOpen" class="add__new">
         Nouveau produit, dans la catégorie
         <select v-model="newCategory">
           <option value="">Sans catégorie</option>
@@ -62,13 +110,6 @@ function add() {
         </select>
       </label>
     </form>
-
-    <div v-if="state.items.length" class="toolbar">
-      <ShareBox :groups="ownGroups" />
-      <button type="button" class="secondary with-icon" @click="startNewList">
-        <AppIcon name="newList" :size="18" /> Nouvelle liste
-      </button>
-    </div>
 
     <p v-if="!groupedItems.length" class="empty">
       La liste est vide. Ajoutez un produit ci-dessus.
@@ -105,20 +146,52 @@ function add() {
 </template>
 
 <style scoped>
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: -0.5rem 0 1.25rem;
-}
 .add {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 1.5rem;
 }
-.add input {
+.add__box {
+  position: relative;
   flex: 1 1 12rem;
+}
+.add__box input {
+  width: 100%;
+}
+.suggestions {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.3rem;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.suggestions li {
+  border: none;
+  min-height: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.suggestions li:hover,
+.suggestions li.highlighted {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+.suggestions small {
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
 }
 .add__new {
   flex-basis: 100%;

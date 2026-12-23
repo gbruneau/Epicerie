@@ -1,36 +1,77 @@
 <script setup>
-import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { watch } from 'vue'
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
+import ShareBox from '@/components/ShareBox.vue'
+import { newList, state } from '@/store'
 import { isDark, toggleTheme } from '@/theme'
+import { canShare, shareOpen, shareSource } from '@/toolbar'
 
 const route = useRoute()
+const router = useRouter()
 const on = (prefix) => route.path.startsWith(prefix)
+
+// The share panel belongs to the page it was opened on.
+watch(() => route.fullPath, () => (shareOpen.value = false))
+
+function startNewList() {
+  const n = state.items.length
+  if (!n) return
+  if (confirm(`Commencer une nouvelle liste ? Les ${n} article(s) de votre liste seront retirés.`)) {
+    newList()
+    router.push('/')
+  }
+}
 </script>
 
 <template>
   <header class="top">
-    <h1><RouterLink to="/">Épicerie</RouterLink></h1>
-    <nav>
-      <RouterLink to="/" class="list-link">Liste</RouterLink>
-      <button
-        type="button"
-        class="round"
-        :title="isDark ? 'Passer au mode clair' : 'Passer au mode sombre'"
-        :aria-label="isDark ? 'Passer au mode clair' : 'Passer au mode sombre'"
-        @click="toggleTheme"
-      >
-        <!-- Sun in dark mode (to go light), moon in light mode (to go dark). -->
-        <AppIcon :name="isDark ? 'sun' : 'moon'" />
-      </button>
-      <RouterLink to="/aide" class="round" :class="{ active: on('/aide') || on('/a-propos') }" title="Aide" aria-label="Aide">
-        <AppIcon name="help" />
-      </RouterLink>
-      <RouterLink to="/reglages" class="round" :class="{ active: on('/reglages') }" title="Réglages" aria-label="Réglages">
-        <AppIcon name="gear" :size="24" />
-      </RouterLink>
+    <nav class="bar" aria-label="Barre d’outils">
+      <div class="side">
+        <RouterLink to="/" class="logo" title="Épicerie" aria-label="Épicerie">
+          <img src="/favicon.svg" alt="" width="36" height="36" />
+        </RouterLink>
+        <button type="button" class="round" title="Nouvelle liste" aria-label="Nouvelle liste" :disabled="!state.items.length" @click="startNewList">
+          <AppIcon name="newList" />
+        </button>
+        <RouterLink to="/" class="round" :class="{ active: route.path === '/' }" title="Ma liste" aria-label="Ma liste">
+          <AppIcon name="cart" />
+        </RouterLink>
+      </div>
+      <div class="side">
+        <button
+          type="button"
+          class="round"
+          :title="isDark ? 'Passer au mode clair' : 'Passer au mode sombre'"
+          :aria-label="isDark ? 'Passer au mode clair' : 'Passer au mode sombre'"
+          @click="toggleTheme"
+        >
+          <!-- Sun in dark mode (to go light), moon in light mode (to go dark). -->
+          <AppIcon :name="isDark ? 'sun' : 'moon'" />
+        </button>
+        <RouterLink to="/aide" class="round" :class="{ active: on('/aide') || on('/a-propos') }" title="Aide" aria-label="Aide">
+          <AppIcon name="help" />
+        </RouterLink>
+        <RouterLink to="/reglages" class="round" :class="{ active: on('/reglages') }" title="Réglages" aria-label="Réglages">
+          <AppIcon name="gear" />
+        </RouterLink>
+        <button
+          type="button"
+          class="round"
+          :class="{ active: shareOpen }"
+          :title="shareSource?.reply ? 'Renvoyer cette liste' : 'Partager ma liste'"
+          :aria-label="shareSource?.reply ? 'Renvoyer cette liste' : 'Partager ma liste'"
+          :aria-expanded="shareOpen"
+          :disabled="!canShare"
+          @click="shareOpen = !shareOpen"
+        >
+          <AppIcon name="share" />
+        </button>
+      </div>
     </nav>
   </header>
   <main>
+    <ShareBox v-if="shareOpen && canShare" />
     <RouterView />
   </main>
   <footer class="bottom">
@@ -42,55 +83,61 @@ const on = (prefix) => route.path.startsWith(prefix)
 
 <style scoped>
 .top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin: 0 -1rem 1.25rem;
+  padding: 0.5rem 1rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.bar {
+  max-width: 640px;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 0;
-  margin-bottom: 1.25rem;
-  border-bottom: 1px solid var(--line);
+  gap: 0.5rem;
 }
-h1 {
-  margin: 0;
-  font-size: 1.5rem;
-}
-h1 a {
-  color: var(--accent);
-  text-decoration: none;
-}
-nav {
+.side {
   display: flex;
   align-items: center;
-  gap: 0.15rem;
+  gap: 0.1rem;
 }
-nav a,
-nav button {
+.logo {
+  display: flex;
+  margin-right: 0.35rem;
+  border-radius: 9px;
+}
+.logo img {
+  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.round {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
-  color: var(--text);
-  text-decoration: none;
-}
-.list-link {
-  padding: 0.4rem 0.85rem;
-  margin-right: 0.15rem;
-}
-.round {
   width: 2.5rem;
   height: 2.5rem;
   padding: 0;
+  border-radius: 999px;
   background: transparent;
-  color: var(--muted) !important;
+  color: var(--muted);
+  text-decoration: none;
 }
-.round:hover {
-  color: var(--text) !important;
+.round:hover:not(:disabled) {
+  color: var(--text);
   background: var(--line);
 }
-.list-link.router-link-exact-active,
-.round.active {
+.round:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.round.active,
+.round.active:hover {
   background: var(--accent);
-  color: var(--on-accent) !important;
+  color: var(--on-accent);
 }
 .bottom {
   display: flex;

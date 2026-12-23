@@ -1,24 +1,38 @@
 <script setup>
-// "Partager" button: builds the link for a list, copies it, and shows it.
-import { ref } from 'vue'
+// Share dialog, opened by the Share button in the header toolbar: a short
+// optional message, then a link for the list, copied and shown.
+// A native modal <dialog>: Escape, the × and a tap outside close it.
+import { onMounted, ref } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
-import { copyText, shareLink } from '@/share'
+import { MESSAGE_MAX, copyText, shareLink } from '@/share'
+import { shareOpen, shareSource } from '@/toolbar'
 
-const props = defineProps({
-  groups: { type: Function, required: true }, // returns the groups to share
-  label: { type: String, default: 'Partager' },
-  disabled: { type: Boolean, default: false },
-})
-
+const message = ref('')
 const link = ref('')
 const copied = ref(false)
 const failed = ref(false)
+const messageInput = ref(null)
+const dialog = ref(null)
 const canSend = typeof navigator.share === 'function'
 
-async function share() {
+onMounted(() => {
+  dialog.value.showModal()
+  messageInput.value?.focus()
+})
+
+function close() {
+  shareOpen.value = false
+}
+
+// A tap on the dark backdrop lands on the <dialog> element itself.
+function backdrop(event) {
+  if (event.target === dialog.value) close()
+}
+
+async function makeLink() {
   failed.value = false
   try {
-    link.value = await shareLink(props.groups())
+    link.value = await shareLink(shareSource.value.groups(), message.value)
   } catch {
     failed.value = true
     return
@@ -28,7 +42,8 @@ async function share() {
 
 async function send() {
   try {
-    await navigator.share({ title: 'Liste d’épicerie', url: link.value })
+    const text = message.value.trim()
+    await navigator.share({ title: 'Liste d’épicerie', ...(text ? { text } : {}), url: link.value })
   } catch {
     // Cancelled by the user: nothing to do.
   }
@@ -40,14 +55,38 @@ function selectAll(event) {
 </script>
 
 <template>
-  <button type="button" class="secondary with-icon" :disabled="disabled" @click="share">
-    <AppIcon name="share" :size="18" /> {{ label }}
-  </button>
-  <div v-if="link || failed" class="share-box" role="status">
-    <p v-if="failed" class="share-box__msg error">Impossible de créer le lien dans ce navigateur.</p>
-    <template v-else>
-      <p class="share-box__msg">
-        <AppIcon name="link" :size="18" />
+  <dialog ref="dialog" class="share-box" aria-labelledby="share-title" @close="close" @click="backdrop">
+    <div class="share-box__head">
+      <h2 id="share-title" class="with-icon">
+        <AppIcon name="share" :size="20" />
+        {{ shareSource?.reply ? 'Renvoyer cette liste' : 'Partager ma liste' }}
+      </h2>
+      <button type="button" class="share-box__x" title="Fermer" aria-label="Fermer" @click="close">
+        <AppIcon name="close" :size="20" />
+      </button>
+    </div>
+    <form @submit.prevent="makeLink">
+      <label class="share-box__label" for="share-message">Message (facultatif)</label>
+      <textarea
+        id="share-message"
+        ref="messageInput"
+        v-model="message"
+        rows="2"
+        :maxlength="MESSAGE_MAX"
+        placeholder="Ex. : Peux-tu passer à l’épicerie en revenant ?"
+        @input="link = ''"
+      />
+      <p class="share-box__count">{{ message.length }} / {{ MESSAGE_MAX }}</p>
+      <div v-if="!link" class="share-box__actions">
+        <button type="submit" class="with-icon"><AppIcon name="link" :size="18" /> Copier le lien</button>
+        <button type="button" class="secondary" @click="close">Annuler</button>
+      </div>
+    </form>
+
+    <p v-if="failed" class="share-box__msg error" role="status">Impossible de créer le lien dans ce navigateur.</p>
+    <template v-else-if="link">
+      <p class="share-box__msg" role="status">
+        <AppIcon name="checkbox" :size="18" />
         {{ copied ? 'Lien copié dans le presse-papiers. Collez-le dans un message.' : 'Copiez ce lien et envoyez-le :' }}
       </p>
       <input class="share-box__link" :value="link" readonly aria-label="Lien de partage" @focus="selectAll" />
@@ -55,28 +94,95 @@ function selectAll(event) {
         <button v-if="canSend" type="button" class="with-icon" @click="send">
           <AppIcon name="share" :size="18" /> Envoyer…
         </button>
-        <button type="button" class="secondary" @click="link = ''">Fermer</button>
+        <button type="button" class="secondary" @click="close">Fermer</button>
       </div>
     </template>
-  </div>
+  </dialog>
 </template>
 
 <style scoped>
 .share-box {
-  order: 1; /* below the buttons next to it */
-  flex-basis: 100%;
-  margin-top: 0.5rem;
-  padding: 0.75rem;
-  border: 1px solid var(--accent);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  width: min(30rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+}
+.share-box::backdrop {
+  background: rgba(10, 20, 22, 0.55);
+}
+.share-box[open] {
+  animation: pop 0.15s ease-out;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+.share-box__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.share-box__x {
+  display: flex;
+  padding: 0.35rem;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+}
+.share-box__x:hover {
+  background: var(--line);
+  color: var(--text);
+}
+h2 :deep(svg) {
+  color: var(--accent);
+}
+.share-box__label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.3rem;
+}
+textarea {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+  resize: vertical;
+}
+textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.share-box__count {
+  margin: 0.15rem 0 0.5rem;
+  text-align: right;
+  font-size: 0.75rem;
+  color: var(--muted);
 }
 .share-box__msg {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  margin: 0 0 0.5rem;
+  margin: 0.25rem 0 0.5rem;
   font-size: 0.9rem;
+}
+.share-box__msg :deep(svg) {
+  color: var(--accent);
 }
 .share-box__msg.error {
   color: var(--danger);
@@ -89,6 +195,7 @@ function selectAll(event) {
 }
 .share-box__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.5rem;
 }

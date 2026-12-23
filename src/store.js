@@ -1,12 +1,14 @@
 // The app's data: categories, products and the grocery list.
 // Everything is kept in the browser (localStorage), so it survives reloads.
 import { computed, reactive, watch } from 'vue'
+import { fold } from '@/search'
 
 const STORAGE_KEY = 'epicerie:v1'
 
 const collator = new Intl.Collator('fr', { sensitivity: 'base', numeric: true })
 export const byName = (a, b) => collator.compare(a.name, b.name)
-export const sameName = (a, b) => collator.compare(a.trim(), b.trim()) === 0
+// "Sirop d’érable" and "sirop d'erable" are the same name.
+export const sameName = (a, b) => fold(a) === fold(b)
 
 function uid() {
   return globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2)

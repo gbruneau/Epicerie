@@ -4,21 +4,21 @@
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
-import ShareBox from '@/components/ShareBox.vue'
 import { openShared } from '@/share'
+import { registerShare } from '@/toolbar'
 
 const route = useRoute()
-const groups = ref(null)
+const shared = ref(null) // { message, groups }
 const error = ref(false)
 
 watch(
   () => route.query.l,
   async (data) => {
-    groups.value = null
+    shared.value = null
     error.value = false
     try {
       if (!data) throw new Error('no list')
-      groups.value = await openShared(String(data))
+      shared.value = await openShared(String(data))
     } catch {
       error.value = true
     }
@@ -26,9 +26,10 @@ watch(
   { immediate: true },
 )
 
-const items = computed(() => (groups.value ?? []).flatMap((g) => g.items))
+const groups = computed(() => shared.value?.groups ?? [])
+const items = computed(() => groups.value.flatMap((g) => g.items))
 const doneCount = computed(() => items.value.filter((i) => i.done).length)
-const current = () => groups.value
+registerShare({ groups: () => groups.value, enabled: () => items.value.length > 0, reply: true })
 </script>
 
 <template>
@@ -46,7 +47,12 @@ const current = () => groups.value
       <RouterLink to="/">Retour à ma liste</RouterLink>
     </p>
 
-    <template v-else-if="groups">
+    <template v-else-if="shared">
+      <blockquote v-if="shared.message" class="message">
+        <span class="message__label">Message</span>
+        <p class="message__text">{{ shared.message }}</p>
+      </blockquote>
+
       <p v-if="!items.length" class="empty">Cette liste partagée est vide.</p>
 
       <div v-for="(group, g) in groups" :key="g" class="group">
@@ -72,7 +78,6 @@ const current = () => groups.value
       </footer>
 
       <div class="toolbar">
-        <ShareBox :groups="current" label="Renvoyer cette liste" />
         <RouterLink to="/" class="back with-icon">Retour à ma liste</RouterLink>
       </div>
     </template>
@@ -98,6 +103,27 @@ const current = () => groups.value
   margin: 0.15rem 0 0;
   font-size: 0.9rem;
   color: var(--muted);
+}
+.message {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--surface);
+  font-size: 1.05rem;
+}
+.message__text {
+  margin: 0.2rem 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.message__label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
 }
 .group + .group {
   margin-top: 1.25rem;
