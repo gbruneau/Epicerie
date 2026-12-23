@@ -32,8 +32,6 @@ function remove(category) {
 
 <template>
   <section class="card">
-    <h2>Catégories</h2>
-
     <fieldset class="sort">
       <legend>Ordre des catégories</legend>
       <label>

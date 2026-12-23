@@ -51,8 +51,6 @@ function remove(product) {
 
 <template>
   <section class="card">
-    <h2>Produits</h2>
-
     <form class="row" @submit.prevent="add">
       <input v-model="newName" placeholder="Nouveau produit" aria-label="Nouveau produit" @input="message = ''" />
       <select v-model="newCategory" aria-label="Catégorie du nouveau produit">

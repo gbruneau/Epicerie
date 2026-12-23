@@ -151,7 +151,7 @@ export function addItem(productId) {
     item.done = false
     return item
   }
-  const created = { id: uid(), productId, quantity: '', done: false }
+  const created = { id: uid(), productId, quantity: '1', done: false }
   state.items.push(created)
   return created
 }
@@ -188,3 +188,65 @@ export const groupedItems = computed(() => {
   })
   return groups.filter((g) => g.rows.length)
 })
+
+// ---- Export / import of settings -------------------------------------------
+
+/**
+ * The settings (categories, their order, products) as plain JSON. Names are
+ * used instead of internal ids, so the file is easy to read and edit.
+ */
+export function exportSettings() {
+  const names = new Map(state.categories.map((c) => [c.id, c.name]))
+  return {
+    app: 'epicerie',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    categorySort: state.categorySort,
+    categories: state.categories.map((c) => c.name),
+    products: [...state.products].sort(byName).map((p) => ({ name: p.name, category: names.get(p.categoryId) ?? null })),
+  }
+}
+
+/**
+ * Replaces the settings with those from an exported file. Items on the list
+ * are kept when a product with the same name is in the file.
+ * Throws an Error with a French message when the file isn't usable.
+ */
+export function importSettings(data) {
+  const fail = () => {
+    throw new Error('Ce fichier n’est pas une sauvegarde de réglages Épicerie.')
+  }
+  if (!data || typeof data !== 'object' || !Array.isArray(data.categories) || !Array.isArray(data.products)) fail()
+
+  const categories = []
+  const addCat = (name) => {
+    name = typeof name === 'string' ? name.trim() : ''
+    if (!name) return null
+    let c = categories.find((x) => sameName(x.name, name))
+    if (!c) categories.push((c = { id: uid(), name }))
+    return c
+  }
+  for (const name of data.categories) addCat(name)
+
+  const products = []
+  for (const p of data.products) {
+    const name = typeof p === 'string' ? p.trim() : typeof p?.name === 'string' ? p.name.trim() : ''
+    if (!name || products.some((x) => sameName(x.name, name))) continue
+    products.push({ id: uid(), name, categoryId: addCat(p?.category)?.id ?? null })
+  }
+
+  // Keep what's on the list, matched by product name.
+  const oldNames = new Map(state.products.map((p) => [p.id, p.name]))
+  const items = []
+  for (const item of state.items) {
+    const product = products.find((p) => sameName(p.name, oldNames.get(item.productId) ?? ''))
+    if (product) items.push({ ...item, productId: product.id })
+  }
+  const dropped = state.items.length - items.length
+
+  state.categories = categories
+  state.products = products
+  state.items = items
+  state.categorySort = data.categorySort === 'alpha' ? 'alpha' : 'custom'
+  return { categories: categories.length, products: products.length, dropped }
+}

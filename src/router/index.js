@@ -6,7 +6,8 @@ export default createRouter({
   history: createWebHashHistory(),
   routes: [
     { path: '/', name: 'list', component: ListView },
-    { path: '/reglages', name: 'settings', component: () => import('@/views/SettingsView.vue') },
+    { path: '/reglages', redirect: '/reglages/produits' },
+    { path: '/reglages/:tab(produits|categories|sauvegarde)', name: 'settings', component: () => import('@/views/SettingsView.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
