@@ -1,0 +1,190 @@
+// The app's data: categories, products and the grocery list.
+// Everything is kept in the browser (localStorage), so it survives reloads.
+import { computed, reactive, watch } from 'vue'
+
+const STORAGE_KEY = 'epicerie:v1'
+
+const collator = new Intl.Collator('fr', { sensitivity: 'base', numeric: true })
+export const byName = (a, b) => collator.compare(a.name, b.name)
+export const sameName = (a, b) => collator.compare(a.trim(), b.trim()) === 0
+
+function uid() {
+  return globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2)
+}
+
+function defaults() {
+  const cat = (name) => ({ id: uid(), name })
+  const categories = [
+    cat('Fruits et légumes'),
+    cat('Boulangerie'),
+    cat('Produits laitiers'),
+    cat('Viandes et poissons'),
+    cat('Épicerie'),
+    cat('Surgelés'),
+    cat('Boissons'),
+    cat('Entretien'),
+  ]
+  const [fruits, pain, laitiers, viandes, epicerie, surgeles, boissons, entretien] = categories
+  const prod = (name, c) => ({ id: uid(), name, categoryId: c.id })
+  const products = [
+    prod('Pommes', fruits), prod('Bananes', fruits), prod('Carottes', fruits), prod('Laitue', fruits),
+    prod('Pain', pain), prod('Croissants', pain),
+    prod('Lait', laitiers), prod('Beurre', laitiers), prod('Fromage', laitiers), prod('Yogourt', laitiers),
+    prod('Poulet', viandes), prod('Saumon', viandes),
+    prod('Pâtes', epicerie), prod('Riz', epicerie), prod('Café', epicerie), prod('Sirop d’érable', epicerie),
+    prod('Petits pois surgelés', surgeles),
+    prod('Jus d’orange', boissons),
+    prod('Savon à vaisselle', entretien), prod('Papier essuie-tout', entretien),
+  ]
+  return { categories, categorySort: 'custom', products, items: [] }
+}
+
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
+    if (saved && Array.isArray(saved.categories) && Array.isArray(saved.products) && Array.isArray(saved.items)) {
+      return { ...defaults(), ...saved }
+    }
+  } catch {
+    // Unreadable data: start again from the defaults.
+  }
+  return defaults()
+}
+
+export const state = reactive(load())
+
+watch(state, () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state)), { deep: true })
+
+// ---- Categories -----------------------------------------------------------
+
+/** Categories in display order: alphabetical, or the custom order. */
+export const sortedCategories = computed(() =>
+  state.categorySort === 'alpha' ? [...state.categories].sort(byName) : state.categories,
+)
+
+export function setCategorySort(mode) {
+  // Switching to custom keeps what the user was looking at as the starting order.
+  if (mode === 'custom' && state.categorySort === 'alpha') state.categories.sort(byName)
+  state.categorySort = mode
+}
+
+export function addCategory(name) {
+  name = name.trim()
+  if (!name) return null
+  const existing = state.categories.find((c) => sameName(c.name, name))
+  if (existing) return existing
+  const category = { id: uid(), name }
+  state.categories.push(category)
+  return category
+}
+
+export function renameCategory(id, name) {
+  const category = state.categories.find((c) => c.id === id)
+  name = name.trim()
+  if (category && name && !state.categories.some((c) => c.id !== id && sameName(c.name, name))) {
+    category.name = name
+    return true
+  }
+  return false
+}
+
+/** Deletes a category; its products become uncategorized. */
+export function deleteCategory(id) {
+  state.categories = state.categories.filter((c) => c.id !== id)
+  for (const p of state.products) if (p.categoryId === id) p.categoryId = null
+}
+
+/** Moves a category up (-1) or down (+1) in the custom order. */
+export function moveCategory(id, delta) {
+  const list = state.categories
+  const from = list.findIndex((c) => c.id === id)
+  const to = from + delta
+  if (from < 0 || to < 0 || to >= list.length) return
+  const [category] = list.splice(from, 1)
+  list.splice(to, 0, category)
+}
+
+export const productCount = (categoryId) => state.products.filter((p) => p.categoryId === categoryId).length
+
+// ---- Products -------------------------------------------------------------
+
+export const findProduct = (id) => state.products.find((p) => p.id === id)
+export const findProductByName = (name) => state.products.find((p) => sameName(p.name, name))
+
+export function addProduct(name, categoryId = null) {
+  name = name.trim()
+  if (!name) return null
+  const existing = findProductByName(name)
+  if (existing) return existing
+  const product = { id: uid(), name, categoryId }
+  state.products.push(product)
+  return product
+}
+
+export function renameProduct(id, name) {
+  const product = findProduct(id)
+  name = name.trim()
+  if (product && name && !state.products.some((p) => p.id !== id && sameName(p.name, name))) {
+    product.name = name
+    return true
+  }
+  return false
+}
+
+export function setProductCategory(id, categoryId) {
+  const product = findProduct(id)
+  if (product) product.categoryId = categoryId || null
+}
+
+/** Deletes a product and takes it off the grocery list. */
+export function deleteProduct(id) {
+  state.products = state.products.filter((p) => p.id !== id)
+  state.items = state.items.filter((i) => i.productId !== id)
+}
+
+// ---- Grocery list ---------------------------------------------------------
+
+/** Puts a product on the list (or back on it, if it was checked off). */
+export function addItem(productId) {
+  const item = state.items.find((i) => i.productId === productId)
+  if (item) {
+    item.done = false
+    return item
+  }
+  const created = { id: uid(), productId, quantity: '', done: false }
+  state.items.push(created)
+  return created
+}
+
+export function removeItem(id) {
+  state.items = state.items.filter((i) => i.id !== id)
+}
+
+export function clearDone() {
+  state.items = state.items.filter((i) => !i.done)
+}
+
+export const onList = (productId) => state.items.some((i) => i.productId === productId && !i.done)
+
+/**
+ * The list grouped by category, in category order. Within a group, items
+ * still to buy come first, then alphabetical. Uncategorized items come last.
+ */
+export const groupedItems = computed(() => {
+  const rows = state.items
+    .map((item) => ({ item, product: findProduct(item.productId) }))
+    .filter((r) => r.product)
+  const order = (a, b) => a.item.done - b.item.done || byName(a.product, b.product)
+  const groups = sortedCategories.value.map((category) => ({
+    id: category.id,
+    name: category.name,
+    rows: rows.filter((r) => r.product.categoryId === category.id).sort(order),
+  }))
+  const known = new Set(state.categories.map((c) => c.id))
+  groups.push({
+    id: 'none',
+    name: 'Sans catégorie',
+    rows: rows.filter((r) => !known.has(r.product.categoryId)).sort(order),
+  })
+  return groups.filter((g) => g.rows.length)
+})
