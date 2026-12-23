@@ -122,6 +122,9 @@ export default {
   // Settings: preferences
   'prefs.language': 'Language',
   'prefs.languageAuto': 'Automatic ({name})',
+  'prefs.list': 'List',
+  'prefs.completedLast': 'Move finished categories to the end',
+  'prefs.completedLastHint': 'A category whose items are all checked moves to the bottom of the list, so what is left to get stays at the top.',
   'prefs.languageHint': 'The names of the original categories and products follow the language, unless you changed them.',
 
   // Settings: backup
@@ -212,6 +215,7 @@ export default {
         { icons: ['add', 'pencil'], name: 'Categories', text: 'A category’s + opens a window to add a product to it. The pencil (or tapping its name) lets you rename or delete it; its products then move to “Uncategorized”. New category creates one.' },
         { icons: ['sortAlpha'], name: 'Alphabetical order', text: 'Categories are sorted from A to Z.' },
         { icons: ['grip'], name: 'Custom order', text: 'Drag a category by its handle to follow the order of your grocery store’s aisles. This order is kept if you switch to alphabetical.' },
+        { icons: ['checkbox'], name: 'Finished categories last', text: 'In Preferences, this option moves a category whose items are all checked to the bottom of the list. Off by default.' },
         { badge: 'EN', name: 'Language', text: 'In Preferences: French, English or Spanish. In automatic mode, the device’s language (English for any other language).' },
         { icons: ['download', 'upload'], name: 'Backup', text: 'Export your categories and products to a JSON file, and import them on another device.' },
       ],

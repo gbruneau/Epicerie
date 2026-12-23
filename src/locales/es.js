@@ -122,6 +122,9 @@ export default {
   // Settings: preferences
   'prefs.language': 'Idioma',
   'prefs.languageAuto': 'Automático ({name})',
+  'prefs.list': 'Lista',
+  'prefs.completedLast': 'Poner al final las categorías terminadas',
+  'prefs.completedLastHint': 'Una categoría con todos sus artículos marcados baja al final de la lista, para dejar arriba lo que falta por tomar.',
   'prefs.languageHint': 'Los nombres de las categorías y productos iniciales siguen el idioma, salvo si los cambió.',
 
   // Settings: backup
@@ -212,6 +215,7 @@ export default {
         { icons: ['add', 'pencil'], name: 'Categorías', text: 'El + de una categoría abre una ventana para añadirle un producto. El lápiz (o tocar su nombre) permite cambiarle el nombre o eliminarla; sus productos pasan entonces a «Sin categoría». Nueva categoría crea una.' },
         { icons: ['sortAlpha'], name: 'Orden alfabético', text: 'Las categorías se ordenan de la A a la Z.' },
         { icons: ['grip'], name: 'Orden personalizado', text: 'Arrastre una categoría por su asa para seguir el orden de los pasillos de su tienda. Este orden se conserva si pasa al orden alfabético.' },
+        { icons: ['checkbox'], name: 'Categorías terminadas al final', text: 'En Preferencias, esta opción baja al final de la lista una categoría con todos sus artículos marcados. Desactivada por defecto.' },
         { badge: 'ES', name: 'Idioma', text: 'En Preferencias: francés, inglés o español. En modo automático, el idioma del dispositivo (inglés para los demás idiomas).' },
         { icons: ['download', 'upload'], name: 'Copia de seguridad', text: 'Exporte sus categorías y productos a un archivo JSON e impórtelos en otro dispositivo.' },
       ],

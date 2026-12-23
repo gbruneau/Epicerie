@@ -41,7 +41,8 @@ function defaults() {
     categories.push(category)
     for (const p of productKeys) products.push({ id: uid(), key: p, name: t(`dprod.${p}`), categoryId: category.id })
   }
-  return { categories, categorySort: 'custom', products, items: [], defaultsVersion: DEFAULTS_VERSION }
+  // completedLast: categories whose items are all checked go to the bottom of the list (Préférences).
+  return { categories, categorySort: 'custom', products, items: [], completedLast: false, defaultsVersion: DEFAULTS_VERSION }
 }
 
 /** Adds default products that came out after the user's data was created (once only). */
@@ -294,8 +295,16 @@ export const groupedItems = computed(() => {
     name: t('common.noCategory'),
     rows: rows.filter((r) => !known.has(r.product.categoryId)).sort(order),
   })
-  return groups.filter((g) => g.rows.length)
+  const shown = groups.filter((g) => g.rows.length)
+  if (!state.completedLast) return shown
+  // Stable: categories keep their order among the unfinished ones and among the finished ones.
+  const finished = (g) => g.rows.every((r) => r.item.done)
+  return [...shown.filter((g) => !finished(g)), ...shown.filter(finished)]
 })
+
+export function setCompletedLast(on) {
+  state.completedLast = !!on
+}
 
 // ---- Export / import of settings -------------------------------------------
 

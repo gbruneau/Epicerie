@@ -122,6 +122,9 @@ export default {
   // Settings: preferences
   'prefs.language': 'Langue',
   'prefs.languageAuto': 'Automatique ({name})',
+  'prefs.list': 'Liste',
+  'prefs.completedLast': 'Mettre les catégories terminées à la fin',
+  'prefs.completedLastHint': 'Une catégorie dont tous les articles sont cochés descend au bas de la liste, pour garder en haut ce qui reste à prendre.',
   'prefs.languageHint': 'Les noms des catégories et produits de départ suivent la langue, sauf si vous les avez changés.',
 
   // Settings: backup
@@ -212,6 +215,7 @@ export default {
         { icons: ['add', 'pencil'], name: 'Catégories', text: 'Le + d’une catégorie ouvre une fenêtre pour y ajouter un produit. Le crayon (ou un toucher sur son nom) permet de la renommer ou de la supprimer ; ses produits passent alors dans « Sans catégorie ». Nouvelle catégorie en crée une.' },
         { icons: ['sortAlpha'], name: 'Ordre alphabétique', text: 'Les catégories sont classées de A à Z.' },
         { icons: ['grip'], name: 'Ordre personnalisé', text: 'Faites glisser une catégorie par sa poignée pour suivre l’ordre des allées de votre épicerie. Cet ordre est conservé si vous passez en ordre alphabétique.' },
+        { icons: ['checkbox'], name: 'Catégories terminées à la fin', text: 'Dans Préférences, cette option fait descendre au bas de la liste une catégorie dont tous les articles sont cochés. Désactivée par défaut.' },
         { badge: 'FR', name: 'Langue', text: 'Dans Préférences : français, anglais ou espagnol. En mode automatique, la langue de l’appareil (l’anglais pour toute autre langue).' },
         { icons: ['download', 'upload'], name: 'Sauvegarde', text: 'Exportez vos catégories et produits dans un fichier JSON, et importez-les sur un autre appareil.' },
       ],
