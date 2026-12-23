@@ -5,6 +5,7 @@ import CategoryProductsDialog from '@/components/CategoryProductsDialog.vue'
 import NewProductDialog from '@/components/NewProductDialog.vue'
 import { ownGroups } from '@/share'
 import { registerShare } from '@/toolbar'
+import { clearFilter, filterActive, isShown, showProductCategory } from '@/filter'
 import { searchProducts } from '@/search'
 import { t } from '@/i18n'
 import {
@@ -52,13 +53,18 @@ function moveHighlight(step) {
 
 function pick(product) {
   addItem(product.id)
+  showProductCategory(product)
   name.value = ''
   showSuggestions.value = false
   highlighted.value = -1
   nameInput.value?.focus()
 }
-const doneCount = computed(() => state.items.filter((i) => i.done).length)
-const leftCount = computed(() => state.items.length - doneCount.value)
+// The categories chosen with the toolbar's filter button (all when none).
+const shownGroups = computed(() => groupedItems.value.filter((g) => isShown(g.id)))
+const shownRows = computed(() => shownGroups.value.flatMap((g) => g.rows))
+const hiddenCount = computed(() => state.items.length - shownRows.value.length)
+const doneCount = computed(() => shownRows.value.filter((r) => r.item.done).length)
+const leftCount = computed(() => shownRows.value.length - doneCount.value)
 
 registerShare({ groups: ownGroups, enabled: () => state.items.length > 0 })
 
@@ -72,6 +78,7 @@ function add() {
 
 function addAndClear(product) {
   addItem(product.id)
+  showProductCategory(product)
   name.value = ''
   nameInput.value?.focus()
 }
@@ -140,11 +147,18 @@ function cancelNew() {
       @cancel="cancelNew"
     />
 
+    <p v-if="filterActive" class="filtered">
+      <AppIcon name="filter" :size="18" />
+      <span>{{ t('filter.banner', { n: hiddenCount }) }}</span>
+      <button type="button" class="link" @click="clearFilter">{{ t('filter.clear') }}</button>
+    </p>
+
+    <p v-if="filterActive && groupedItems.length && !shownGroups.length" class="empty">{{ t('filter.nothing') }}</p>
     <p v-if="!groupedItems.length" class="empty">
       {{ t('list.empty') }}
     </p>
 
-    <div v-for="group in groupedItems" :key="group.id" class="group">
+    <div v-for="group in shownGroups" :key="group.id" class="group">
       <h2>
         <span>{{ group.name }}</span>
         <button
@@ -238,6 +252,31 @@ function cancelNew() {
 }
 .group + .group {
   margin-top: 1.25rem;
+}
+.filtered {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+.filtered span {
+  flex: 1;
+}
+.filtered .link {
+  background: none;
+  border: none;
+  padding: 0.2rem;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
 }
 h2 {
   display: flex;

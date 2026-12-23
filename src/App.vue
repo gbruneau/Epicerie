@@ -2,7 +2,9 @@
 import { watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
+import FilterDialog from '@/components/FilterDialog.vue'
 import ShareBox from '@/components/ShareBox.vue'
+import { filterIds, filterOpen } from '@/filter'
 import { newList, state } from '@/store'
 import { isDark, toggleTheme } from '@/theme'
 import { t } from '@/i18n'
@@ -13,7 +15,10 @@ const router = useRouter()
 const on = (prefix) => route.path.startsWith(prefix)
 
 // The share panel belongs to the page it was opened on.
-watch(() => route.fullPath, () => (shareOpen.value = false))
+watch(() => route.fullPath, () => {
+  shareOpen.value = false
+  filterOpen.value = false
+})
 
 function startNewList() {
   const n = state.items.length
@@ -38,6 +43,17 @@ function startNewList() {
         <RouterLink to="/" class="round" :class="{ active: route.path === '/' }" :title="t('nav.myList')" :aria-label="t('nav.myList')">
           <AppIcon name="checklist" />
         </RouterLink>
+        <button
+          type="button"
+          class="round filter"
+          :title="t('nav.filter')"
+          :aria-label="filterIds.length ? t('nav.filterOn', { n: filterIds.length }) : t('nav.filter')"
+          :disabled="route.path !== '/'"
+          @click="filterOpen = true"
+        >
+          <AppIcon name="filter" />
+          <span v-if="filterIds.length" class="badge" aria-hidden="true">{{ filterIds.length }}</span>
+        </button>
       </div>
       <div class="side">
         <button
@@ -73,6 +89,7 @@ function startNewList() {
   </header>
   <main>
     <ShareBox v-if="shareOpen && canShare" />
+    <FilterDialog v-if="filterOpen" />
     <RouterView />
   </main>
   <footer class="bottom">
@@ -131,6 +148,24 @@ function startNewList() {
   color: var(--text);
   background: var(--line);
 }
+.filter {
+  position: relative;
+}
+.filter .badge {
+  position: absolute;
+  top: 0.1rem;
+  right: 0.05rem;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.1rem;
+  text-align: center;
+}
 .round:disabled {
   opacity: 0.35;
   cursor: default;
@@ -139,6 +174,30 @@ function startNewList() {
 .round.active:hover {
   background: var(--accent);
   color: var(--on-accent);
+}
+/* Eight buttons on a narrow phone: slightly smaller (and more on the narrowest). */
+@media (max-width: 340px) {
+  .bar,
+  .side {
+    gap: 0;
+  }
+  .round {
+    width: 2rem !important;
+    height: 2rem !important;
+  }
+}
+@media (max-width: 380px) {
+  .round {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .logo {
+    margin-right: 0.15rem;
+  }
+  .logo img {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
 }
 .bottom {
   display: flex;
