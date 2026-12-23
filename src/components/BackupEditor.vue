@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { exportSettings, importSettings, state } from '@/store'
+import { t } from '@/i18n'
 
 const fileInput = ref(null)
 const message = ref('')
@@ -22,7 +23,7 @@ function download() {
   a.click()
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
-  show(`Réglages exportés : ${state.categories.length} catégories et ${state.products.length} produits.`)
+  show(t('backup.exported', { c: state.categories.length, p: state.products.length }))
 }
 
 async function load(event) {
@@ -33,15 +34,15 @@ async function load(event) {
   try {
     data = JSON.parse(await file.text())
   } catch {
-    show('Ce fichier n’est pas un fichier JSON valide.', true)
+    show(t('backup.badJson'), true)
     return
   }
   const n = Array.isArray(data?.products) ? data.products.length : 0
-  if (!confirm(`Remplacer vos catégories et vos ${state.products.length} produits par ceux du fichier (${n} produits) ?`)) return
+  if (!confirm(t('backup.confirm', { cur: state.products.length, n }))) return
   try {
     const r = importSettings(data)
-    let text = `Réglages importés : ${r.categories} catégories et ${r.products} produits.`
-    if (r.dropped) text += ` ${r.dropped} article(s) de la liste ont été retirés, car leur produit n’existe plus.`
+    let text = t('backup.imported', { c: r.categories, p: r.products })
+    if (r.dropped) text += ' ' + t('backup.dropped', { n: r.dropped })
     show(text)
   } catch (e) {
     show(e.message, true)
@@ -51,20 +52,14 @@ async function load(event) {
 
 <template>
   <section class="card">
-    <h3>Exporter</h3>
-    <p class="hint">
-      Enregistre vos catégories, leur ordre et vos produits dans un fichier JSON.
-      Utile comme sauvegarde, ou pour copier vos réglages sur un autre appareil.
-    </p>
-    <button @click="download">Exporter les réglages</button>
+    <h3>{{ t('backup.export') }}</h3>
+    <p class="hint">{{ t('backup.exportHint') }}</p>
+    <button @click="download">{{ t('backup.exportBtn') }}</button>
 
-    <h3>Importer</h3>
-    <p class="hint">
-      Remplace vos catégories et vos produits par ceux d’un fichier exporté.
-      Les articles de votre liste sont conservés si leur produit existe dans le fichier.
-    </p>
+    <h3>{{ t('backup.import') }}</h3>
+    <p class="hint">{{ t('backup.importHint') }}</p>
     <input ref="fileInput" type="file" accept=".json,application/json" hidden @change="load" />
-    <button class="secondary" @click="fileInput.click()">Importer un fichier…</button>
+    <button class="secondary" @click="fileInput.click()">{{ t('backup.importBtn') }}</button>
 
     <p v-if="message" class="message" :class="{ error }" role="status">{{ message }}</p>
   </section>

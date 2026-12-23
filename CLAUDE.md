@@ -1,6 +1,6 @@
 # Épicerie
 
-A grocery list app in French, sorted by category in the order of the store's
+A grocery list app (French, English, Spanish), sorted by category in the order of the store's
 aisles. Vue 3 + Vite, plain JavaScript (no TypeScript), no back end: all data
 lives in the browser's localStorage. Installable (PWA) and works offline.
 
@@ -34,12 +34,14 @@ is no unit test suite; changes are verified in a browser (headless Chrome).
 
 | Path | What it is |
 | --- | --- |
-| `src/store.js` | The data: categories, products, list items, sort mode. Reactive, saved to localStorage key `epicerie:v1`. All mutations go through its exported functions. |
+| `src/i18n.js` | Languages fr/en/es (same code as Grandeur's). `t(key, params)` for text, `tm(key)` for structured content (Help). Choice in Settings › Préférences (key `epicerie:lang`); automatic = device language, English for any other. Missing text falls back to English. French typography (no-break spaces before `: ; ? !` and inside « ») is added automatically. |
+| `src/locales/` | `fr.js`, `en.js`, `es.js`: every user-facing text, same keys in each. Values may be functions of params (plurals). |
+| `src/store.js` | The data: categories, products, list items, sort mode. Default categories and products carry a `key` (`dcat.*`, `dprod.*`): their names follow the language until the user renames them (`relabel`); old data gets keys by matching names in any language (`assignKeys`). `localName` shows a received default name in the reader's language. `addOne` (the + in Settings › Produits) adds a product or raises its quantity by 1 ("2 L" → "3 L"). Reactive, saved to localStorage key `epicerie:v1`. All mutations go through its exported functions. |
 | `src/search.js` | Forgiving French matching: `fold()` drops case, accents, œ/æ, punctuation ("era" finds "Sirop d’érable"). Also used by `sameName` to detect duplicates. |
 | `src/share.js` | Share links: list + optional message → JSON → deflate-raw → base64url in `#/partage?l=…`. Received lists are kept per link (`epicerie:partage:*`, last 10). |
 | `src/toolbar.js` | Header toolbar state: each page calls `registerShare()` to say what the Share button shares. |
 | `src/theme.js` | Light/dark toggle (`data-theme` on `<html>`, key `epicerie:theme`). `index.html` applies it before the app loads to avoid a flash. |
-| `src/views/` | Pages: `ListView` (my list), `SharedView` (list received by link), `SettingsView` (tabs Produits / Catégories / Sauvegarde), `InfoView` (Aide / À propos). |
+| `src/views/` | Pages: `ListView` (my list), `SharedView` (list received by link), `SettingsView` (tabs Produits / Catégories / Préférences / Sauvegarde; the tab row scrolls sideways on narrow phones), `InfoView` (Aide / À propos). |
 | `src/components/` | `AppIcon` (the single icon set, Material Symbols paths), `ShareBox` and `NewProductDialog` (modal `<dialog>`s), the Settings editors, `HelpPanel`, `AboutPanel`. |
 | `src/assets/main.css` | Colour variables (light + dark), shared classes (`.card`, `.dialog`, `button.secondary`…). |
 | `public/` | Favicon (SVG cart), icons, `manifest.webmanifest`, `sw.js`, `_headers` (Cloudflare caching). |
@@ -47,9 +49,10 @@ is no unit test suite; changes are verified in a browser (headless Chrome).
 
 ## Conventions
 
-- **All user-facing text is in French** (Québec usage: « courriel », « yogourt »).
-  Use French quotes with no-break spaces (`« … »`) and typographic
-  apostrophes (’) in prose. Code comments are in English.
+- **All user-facing text goes through `t()`** with its key in all three
+  `src/locales` files; never write text directly in a component. French is
+  Québec usage (« courriel », « yogourt ») with « … » and ’. Code comments are
+  in English.
 - Hash routing (`#/reglages/produits`) so it works on any static host. Every
   page is imported statically (no lazy chunks) so the app works offline.
 - Icons: add new ones to `AppIcon.vue` (24-unit SVG paths); don't add an icon

@@ -1,11 +1,12 @@
 // The app's data: categories, products and the grocery list.
 // Everything is kept in the browser (localStorage), so it survives reloads.
 import { computed, reactive, watch } from 'vue'
+import { allTexts, lang, t } from '@/i18n'
 import { fold } from '@/search'
 
 const STORAGE_KEY = 'epicerie:v1'
 
-const collator = new Intl.Collator('fr', { sensitivity: 'base', numeric: true })
+const collator = new Intl.Collator(['fr', 'en', 'es'], { sensitivity: 'base', numeric: true })
 export const byName = (a, b) => collator.compare(a.name, b.name)
 // "Sirop d’érable" and "sirop d'erable" are the same name.
 export const sameName = (a, b) => fold(a) === fold(b)
@@ -14,37 +15,67 @@ function uid() {
   return globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2)
 }
 
+// The categories and products offered at first. Each has a key, so its name
+// follows the interface language until the user renames it.
+const DEFAULTS = [
+  ['produce', ['apples', 'bananas', 'carrots', 'lettuce']],
+  ['bakery', ['bread', 'croissants']],
+  ['dairy', ['milk', 'butter', 'cheese', 'yogurt']],
+  ['meat', ['chicken', 'salmon']],
+  ['pantry', ['pasta', 'rice', 'coffee', 'mapleSyrup']],
+  ['frozen', ['frozenPeas']],
+  ['drinks', ['orangeJuice']],
+  ['cleaning', ['dishSoap', 'paperTowels']],
+]
+const CATEGORY_KEYS = DEFAULTS.map(([key]) => key)
+const PRODUCT_KEYS = DEFAULTS.flatMap(([, products]) => products)
+
 function defaults() {
-  const cat = (name) => ({ id: uid(), name })
-  const categories = [
-    cat('Fruits et légumes'),
-    cat('Boulangerie'),
-    cat('Produits laitiers'),
-    cat('Viandes et poissons'),
-    cat('Épicerie'),
-    cat('Surgelés'),
-    cat('Boissons'),
-    cat('Entretien'),
-  ]
-  const [fruits, pain, laitiers, viandes, epicerie, surgeles, boissons, entretien] = categories
-  const prod = (name, c) => ({ id: uid(), name, categoryId: c.id })
-  const products = [
-    prod('Pommes', fruits), prod('Bananes', fruits), prod('Carottes', fruits), prod('Laitue', fruits),
-    prod('Pain', pain), prod('Croissants', pain),
-    prod('Lait', laitiers), prod('Beurre', laitiers), prod('Fromage', laitiers), prod('Yogourt', laitiers),
-    prod('Poulet', viandes), prod('Saumon', viandes),
-    prod('Pâtes', epicerie), prod('Riz', epicerie), prod('Café', epicerie), prod('Sirop d’érable', epicerie),
-    prod('Petits pois surgelés', surgeles),
-    prod('Jus d’orange', boissons),
-    prod('Savon à vaisselle', entretien), prod('Papier essuie-tout', entretien),
-  ]
+  const categories = []
+  const products = []
+  for (const [key, productKeys] of DEFAULTS) {
+    const category = { id: uid(), key, name: t(`dcat.${key}`) }
+    categories.push(category)
+    for (const p of productKeys) products.push({ id: uid(), key: p, name: t(`dprod.${p}`), categoryId: category.id })
+  }
   return { categories, categorySort: 'custom', products, items: [] }
+}
+
+/** The default key whose name, in any language, is this name. */
+const keyFor = (prefix, keys, name) => keys.find((k) => allTexts(`${prefix}.${k}`).some((n) => sameName(n, name)))
+
+/** Gives keys to categories and products that still have a default name (data from before keys). */
+function assignKeys(data) {
+  for (const [list, prefix, keys] of [[data.categories, 'dcat', CATEGORY_KEYS], [data.products, 'dprod', PRODUCT_KEYS]]) {
+    for (const x of list) {
+      if (x.key) continue
+      const key = keyFor(prefix, keys, x.name)
+      if (key && !list.some((y) => y.key === key)) x.key = key
+    }
+  }
+}
+
+/** Puts default names in the current language; names the user changed stay. */
+function relabel(data) {
+  for (const [list, prefix] of [[data.categories, 'dcat'], [data.products, 'dprod']]) {
+    for (const x of list) {
+      if (x.key && allTexts(`${prefix}.${x.key}`).some((n) => sameName(n, x.name))) x.name = t(`${prefix}.${x.key}`)
+    }
+  }
+}
+
+/** A default category or product name in the current language ("Pommes" → "Apples"). */
+export function localName(kind, name) {
+  if (allTexts('common.noCategory').some((n) => sameName(n, name))) return t('common.noCategory')
+  const key = kind === 'category' ? keyFor('dcat', CATEGORY_KEYS, name) : keyFor('dprod', PRODUCT_KEYS, name)
+  return key ? t(`${kind === 'category' ? 'dcat' : 'dprod'}.${key}`) : name
 }
 
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
     if (saved && Array.isArray(saved.categories) && Array.isArray(saved.products) && Array.isArray(saved.items)) {
+      assignKeys(saved)
       return { ...defaults(), ...saved }
     }
   } catch {
@@ -56,6 +87,10 @@ function load() {
 export const state = reactive(load())
 
 watch(state, () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state)), { deep: true })
+
+// Default names follow the interface language.
+relabel(state)
+watch(lang, () => relabel(state))
 
 // ---- Categories -----------------------------------------------------------
 
@@ -169,6 +204,39 @@ export function addItem(productId) {
   return created
 }
 
+/**
+ * Adds one more of a product: on the list, its quantity goes up by 1 ("2" → "3",
+ * "2 L" → "3 L", empty → "2"; text without a number stays as is). A product not
+ * on the list, or already checked off, goes on it with a quantity of 1.
+ */
+export function addOne(productId) {
+  const item = state.items.find((i) => i.productId === productId)
+  if (!item) return addItem(productId)
+  if (item.done) {
+    item.done = false
+    item.quantity = '1'
+    return item
+  }
+  item.quantity = plusOne(item.quantity)
+  return item
+}
+
+function plusOne(quantity) {
+  const text = String(quantity ?? '').trim()
+  if (!text) return '2'
+  const m = text.match(/^(\d+(?:[.,]\d+)?)(?![\d.,]*\s*\/)(.*)$/)
+  if (!m) return text
+  const comma = m[1].includes(',')
+  const next = String(Math.round((parseFloat(m[1].replace(',', '.')) + 1) * 1000) / 1000)
+  return (comma ? next.replace('.', ',') : next) + m[2]
+}
+
+/** The quantity of a product still to buy on the list, or null. */
+export const listQuantity = (productId) => {
+  const item = state.items.find((i) => i.productId === productId && !i.done)
+  return item ? item.quantity || '1' : null
+}
+
 export function removeItem(id) {
   state.items = state.items.filter((i) => i.id !== id)
 }
@@ -201,7 +269,7 @@ export const groupedItems = computed(() => {
   const known = new Set(state.categories.map((c) => c.id))
   groups.push({
     id: 'none',
-    name: 'Sans catégorie',
+    name: t('common.noCategory'),
     rows: rows.filter((r) => !known.has(r.product.categoryId)).sort(order),
   })
   return groups.filter((g) => g.rows.length)
@@ -228,11 +296,11 @@ export function exportSettings() {
 /**
  * Replaces the settings with those from an exported file. Items on the list
  * are kept when a product with the same name is in the file.
- * Throws an Error with a French message when the file isn't usable.
+ * Throws an Error with a message in the current language when the file isn't usable.
  */
 export function importSettings(data) {
   const fail = () => {
-    throw new Error('Ce fichier n’est pas une sauvegarde de réglages Épicerie.')
+    throw new Error(t('backup.wrongFile'))
   }
   if (!data || typeof data !== 'object' || !Array.isArray(data.categories) || !Array.isArray(data.products)) fail()
 
@@ -262,6 +330,8 @@ export function importSettings(data) {
   }
   const dropped = state.items.length - items.length
 
+  assignKeys({ categories, products })
+  relabel({ categories, products })
   state.categories = categories
   state.products = products
   state.items = items

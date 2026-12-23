@@ -6,6 +6,8 @@ import { RouterLink, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import { openShared } from '@/share'
 import { registerShare } from '@/toolbar'
+import { t } from '@/i18n'
+import { localName } from '@/store'
 
 const route = useRoute()
 const shared = ref(null) // { message, groups }
@@ -37,26 +39,26 @@ registerShare({ groups: () => groups.value, enabled: () => items.value.length > 
     <div class="banner">
       <AppIcon name="share" :size="20" />
       <div>
-        <strong>Liste partagée</strong>
-        <p>Vous pouvez cocher les articles et changer les quantités. Vos changements restent sur cet appareil.</p>
+        <strong>{{ t('shared.title') }}</strong>
+        <p>{{ t('shared.intro') }}</p>
       </div>
     </div>
 
     <p v-if="error" class="empty">
-      Ce lien de liste est incomplet ou endommagé.<br />
-      <RouterLink to="/">Retour à ma liste</RouterLink>
+      {{ t('shared.bad') }}<br />
+      <RouterLink to="/">{{ t('shared.back') }}</RouterLink>
     </p>
 
     <template v-else-if="shared">
       <blockquote v-if="shared.message" class="message">
-        <span class="message__label">Message</span>
+        <span class="message__label">{{ t('shared.message') }}</span>
         <p class="message__text">{{ shared.message }}</p>
       </blockquote>
 
-      <p v-if="!items.length" class="empty">Cette liste partagée est vide.</p>
+      <p v-if="!items.length" class="empty">{{ t('shared.empty') }}</p>
 
       <div v-for="(group, g) in groups" :key="g" class="group">
-        <h2>{{ group.name }}</h2>
+        <h2>{{ localName('category', group.name) }}</h2>
         <ul>
           <li v-for="(item, i) in group.items" :key="i" :class="{ done: item.done }">
             <label class="item" :class="{ locked: item.locked }">
@@ -64,21 +66,21 @@ registerShare({ groups: () => groups.value, enabled: () => items.value.length > 
                 v-model="item.done"
                 type="checkbox"
                 :disabled="item.locked"
-                :title="item.locked ? 'Déjà coché dans la liste reçue' : ''"
+                :title="item.locked ? t('shared.locked') : ''"
               />
-              <span class="item__name">{{ item.name }}</span>
+              <span class="item__name">{{ localName('product', item.name) }}</span>
             </label>
-            <input v-model="item.quantity" class="item__qty" placeholder="Qté" aria-label="Quantité" />
+            <input v-model="item.quantity" class="item__qty" :placeholder="t('common.qty')" :aria-label="t('common.quantity')" />
           </li>
         </ul>
       </div>
 
       <footer v-if="items.length" class="summary">
-        <span>{{ items.length - doneCount }} à acheter · {{ doneCount }} dans le panier</span>
+        <span>{{ t('common.summary', { left: items.length - doneCount, done: doneCount }) }}</span>
       </footer>
 
       <div class="toolbar">
-        <RouterLink to="/" class="back with-icon">Retour à ma liste</RouterLink>
+        <RouterLink to="/" class="back with-icon">{{ t('shared.back') }}</RouterLink>
       </div>
     </template>
   </section>

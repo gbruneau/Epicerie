@@ -5,6 +5,7 @@ import NewProductDialog from '@/components/NewProductDialog.vue'
 import { ownGroups } from '@/share'
 import { registerShare } from '@/toolbar'
 import { searchProducts } from '@/search'
+import { t } from '@/i18n'
 import {
   addItem,
   addProduct,
@@ -93,8 +94,8 @@ function cancelNew() {
         <input
           ref="nameInput"
           v-model="name"
-          placeholder="Ajouter un produit…"
-          aria-label="Produit à ajouter"
+          :placeholder="t('list.addPh')"
+          :aria-label="t('list.addAria')"
           autocomplete="off"
           role="combobox"
           aria-autocomplete="list"
@@ -119,11 +120,11 @@ function cancelNew() {
             @mousedown.prevent="pick(product)"
           >
             <span>{{ product.name }}</span>
-            <small v-if="onList(product.id)">sur la liste</small>
+            <small v-if="onList(product.id)">{{ t('list.onList') }}</small>
           </li>
         </ul>
       </div>
-      <button type="submit" :disabled="!name.trim()">Ajouter</button>
+      <button type="submit" :disabled="!name.trim()">{{ t('common.add') }}</button>
     </form>
 
     <NewProductDialog
@@ -135,7 +136,7 @@ function cancelNew() {
     />
 
     <p v-if="!groupedItems.length" class="empty">
-      La liste est vide. Ajoutez un produit ci-dessus.
+      {{ t('list.empty') }}
     </p>
 
     <div v-for="group in groupedItems" :key="group.id" class="group">
@@ -149,10 +150,10 @@ function cancelNew() {
           <input
             v-model="item.quantity"
             class="item__qty"
-            placeholder="Qté"
-            aria-label="Quantité"
+            :placeholder="t('common.qty')"
+            :aria-label="t('common.quantity')"
           />
-          <button class="icon" title="Retirer de la liste" aria-label="Retirer de la liste" @click="removeItem(item.id)">
+          <button class="icon" :title="t('list.remove')" :aria-label="t('list.remove')" @click="removeItem(item.id)">
             <AppIcon name="close" :size="18" />
           </button>
         </li>
@@ -160,9 +161,9 @@ function cancelNew() {
     </div>
 
     <footer v-if="state.items.length" class="summary">
-      <span>{{ leftCount }} à acheter · {{ doneCount }} dans le panier</span>
+      <span>{{ t('common.summary', { left: leftCount, done: doneCount }) }}</span>
       <button v-if="doneCount" class="secondary with-icon" @click="clearDone">
-        <AppIcon name="sweep" :size="18" /> Retirer les articles cochés
+        <AppIcon name="sweep" :size="18" /> {{ t('list.clearDone') }}
       </button>
     </footer>
   </section>

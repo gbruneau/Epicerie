@@ -42,7 +42,7 @@ export async function decodeList(text) {
   const data = JSON.parse(new TextDecoder().decode(bytes))
   if (data?.v !== 1 || !Array.isArray(data.c)) throw new Error('bad list')
   const groups = data.c.map(([name, items]) => ({
-    name: String(name || 'Sans catégorie'),
+    name: String(name || '?'),
     items: (Array.isArray(items) ? items : []).map(([n, q, d]) => ({
       name: String(n),
       quantity: String(q ?? ''),

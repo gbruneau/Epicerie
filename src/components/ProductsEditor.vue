@@ -2,11 +2,14 @@
 import AppIcon from '@/components/AppIcon.vue'
 import { matchScore } from '@/search'
 import { computed, nextTick, ref } from 'vue'
+import { t } from '@/i18n'
 import {
+  addOne,
   addProduct,
   byName,
   deleteProduct,
   findProductByName,
+  listQuantity,
   renameProduct,
   setProductCategory,
   sortedCategories,
@@ -25,7 +28,7 @@ const groups = computed(() => {
   const known = new Set(state.categories.map((c) => c.id))
   return [
     ...sortedCategories.value.map((c) => ({ id: c.id, name: c.name, products: shown.filter((p) => p.categoryId === c.id) })),
-    { id: 'none', name: 'Sans catégorie', products: shown.filter((p) => !known.has(p.categoryId)) },
+    { id: 'none', name: t('common.noCategory'), products: shown.filter((p) => !known.has(p.categoryId)) },
   ]
     .map((g) => ({ ...g, products: g.products.sort(byName) }))
     .filter((g) => g.products.length)
@@ -33,7 +36,7 @@ const groups = computed(() => {
 
 function add() {
   if (findProductByName(newName.value)) {
-    message.value = `« ${newName.value.trim()} » existe déjà.`
+    message.value = t('prod.exists', { name: newName.value.trim() })
     return
   }
   if (addProduct(newName.value, newCategory.value || null)) {
@@ -67,11 +70,11 @@ function cancelEdit() {
 function saveEdit(product) {
   const name = editName.value.trim()
   if (!name) {
-    editError.value = 'Le nom ne peut pas être vide.'
+    editError.value = t('np.empty')
     return
   }
   if (name !== product.name && !renameProduct(product.id, name)) {
-    editError.value = `« ${name} » existe déjà.`
+    editError.value = t('prod.exists', { name })
     return
   }
   setProductCategory(product.id, editCategory.value)
@@ -79,25 +82,25 @@ function saveEdit(product) {
 }
 
 function remove(product) {
-  if (confirm(`Supprimer le produit « ${product.name} » ? Il sera aussi retiré de la liste.`)) deleteProduct(product.id)
+  if (confirm(t('prod.confirmDelete', { name: product.name }))) deleteProduct(product.id)
 }
 </script>
 
 <template>
   <section class="card">
     <form class="row" @submit.prevent="add">
-      <input v-model="newName" placeholder="Nouveau produit" aria-label="Nouveau produit" @input="message = ''" />
-      <select v-model="newCategory" aria-label="Catégorie du nouveau produit">
-        <option value="">Sans catégorie</option>
+      <input v-model="newName" :placeholder="t('prod.newPh')" :aria-label="t('prod.newPh')" @input="message = ''" />
+      <select v-model="newCategory" :aria-label="t('prod.newCategory')">
+        <option value="">{{ t('common.noCategory') }}</option>
         <option v-for="c in sortedCategories" :key="c.id" :value="c.id">{{ c.name }}</option>
       </select>
-      <button type="submit" :disabled="!newName.trim()">Ajouter</button>
+      <button type="submit" :disabled="!newName.trim()">{{ t('common.add') }}</button>
     </form>
     <p v-if="message" class="message">{{ message }}</p>
 
-    <input v-model="filter" class="filter" type="search" placeholder="Rechercher un produit…" aria-label="Rechercher" />
+    <input v-model="filter" class="filter" type="search" :placeholder="t('prod.search')" :aria-label="t('prod.searchAria')" />
 
-    <p v-if="!groups.length" class="hint">Aucun produit.</p>
+    <p v-if="!groups.length" class="hint">{{ t('prod.none') }}</p>
     <div v-for="group in groups" :key="group.id" class="group">
       <h3>{{ group.name }}</h3>
       <ul>
@@ -108,31 +111,44 @@ function remove(product) {
             @submit.prevent="saveEdit(product)"
             @keydown.esc="cancelEdit"
           >
-            <input v-model="editName" aria-label="Nom du produit" @input="editError = ''" />
+            <input v-model="editName" :aria-label="t('prod.nameAria')" @input="editError = ''" />
             <div class="edit__row">
-              <select v-model="editCategory" aria-label="Catégorie">
-                <option value="">Sans catégorie</option>
+              <select v-model="editCategory" :aria-label="t('np.category')">
+                <option value="">{{ t('common.noCategory') }}</option>
                 <option v-for="c in sortedCategories" :key="c.id" :value="c.id">{{ c.name }}</option>
               </select>
-              <button type="submit">Enregistrer</button>
-              <button type="button" class="secondary" @click="cancelEdit">Annuler</button>
+              <button type="submit">{{ t('common.save') }}</button>
+              <button type="button" class="secondary" @click="cancelEdit">{{ t('common.cancel') }}</button>
             </div>
             <p v-if="editError" class="message">{{ editError }}</p>
           </form>
           <template v-else>
-            <span class="name">{{ product.name }}</span>
+            <span class="name">
+              {{ product.name }}
+              <span v-if="listQuantity(product.id)" class="on-list" :title="t('prod.onList', { q: listQuantity(product.id) })">
+                <AppIcon name="cart" :size="14" /> {{ listQuantity(product.id) }}
+              </span>
+            </span>
+            <button
+              class="icon add"
+              :title="t('prod.addToList', { name: product.name })"
+              :aria-label="t('prod.addToList', { name: product.name })"
+              @click="addOne(product.id)"
+            >
+              <AppIcon name="add" :size="20" />
+            </button>
             <button
               class="icon"
-              :title="`Modifier « ${product.name} »`"
-              :aria-label="`Modifier « ${product.name} »`"
+              :title="t('prod.edit', { name: product.name })"
+              :aria-label="t('prod.edit', { name: product.name })"
               @click="startEdit(product)"
             >
               <AppIcon name="pencil" :size="18" />
             </button>
             <button
               class="icon danger"
-              :title="`Supprimer « ${product.name} »`"
-              :aria-label="`Supprimer « ${product.name} »`"
+              :title="t('prod.deleteAria', { name: product.name })"
+              :aria-label="t('prod.deleteAria', { name: product.name })"
               @click="remove(product)"
             >
               <AppIcon name="close" :size="18" />
@@ -181,6 +197,22 @@ li {
   min-width: 0;
   padding: 0.4rem 0;
   overflow-wrap: anywhere;
+}
+.on-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+.icon.add {
+  color: var(--accent);
 }
 .edit {
   flex: 1;

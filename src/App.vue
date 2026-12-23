@@ -5,6 +5,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import ShareBox from '@/components/ShareBox.vue'
 import { newList, state } from '@/store'
 import { isDark, toggleTheme } from '@/theme'
+import { t } from '@/i18n'
 import { canShare, shareOpen, shareSource } from '@/toolbar'
 
 const route = useRoute()
@@ -17,7 +18,7 @@ watch(() => route.fullPath, () => (shareOpen.value = false))
 function startNewList() {
   const n = state.items.length
   if (!n) return
-  if (confirm(`Commencer une nouvelle liste ? Les ${n} article(s) de votre liste seront retirés.`)) {
+  if (confirm(t('nav.confirmNewList', { n }))) {
     newList()
     router.push('/')
   }
@@ -26,15 +27,15 @@ function startNewList() {
 
 <template>
   <header class="top">
-    <nav class="bar" aria-label="Barre d’outils">
+    <nav class="bar" :aria-label="t('nav.toolbar')">
       <div class="side">
-        <RouterLink to="/" class="logo" title="Épicerie" aria-label="Épicerie">
+        <RouterLink to="/" class="logo" :title="t('app.name')" :aria-label="t('app.name')">
           <img src="/favicon.svg" alt="" width="36" height="36" />
         </RouterLink>
-        <button type="button" class="round" title="Nouvelle liste" aria-label="Nouvelle liste" :disabled="!state.items.length" @click="startNewList">
+        <button type="button" class="round" :title="t('nav.newList')" :aria-label="t('nav.newList')" :disabled="!state.items.length" @click="startNewList">
           <AppIcon name="newList" />
         </button>
-        <RouterLink to="/" class="round" :class="{ active: route.path === '/' }" title="Ma liste" aria-label="Ma liste">
+        <RouterLink to="/" class="round" :class="{ active: route.path === '/' }" :title="t('nav.myList')" :aria-label="t('nav.myList')">
           <AppIcon name="cart" />
         </RouterLink>
       </div>
@@ -42,25 +43,25 @@ function startNewList() {
         <button
           type="button"
           class="round"
-          :title="isDark ? 'Passer au mode clair' : 'Passer au mode sombre'"
-          :aria-label="isDark ? 'Passer au mode clair' : 'Passer au mode sombre'"
+          :title="t(isDark ? 'nav.light' : 'nav.dark')"
+          :aria-label="t(isDark ? 'nav.light' : 'nav.dark')"
           @click="toggleTheme"
         >
           <!-- Sun in dark mode (to go light), moon in light mode (to go dark). -->
           <AppIcon :name="isDark ? 'sun' : 'moon'" />
         </button>
-        <RouterLink to="/aide" class="round" :class="{ active: on('/aide') || on('/a-propos') }" title="Aide" aria-label="Aide">
+        <RouterLink to="/aide" class="round" :class="{ active: on('/aide') || on('/a-propos') }" :title="t('nav.help')" :aria-label="t('nav.help')">
           <AppIcon name="help" />
         </RouterLink>
-        <RouterLink to="/reglages" class="round" :class="{ active: on('/reglages') }" title="Réglages" aria-label="Réglages">
+        <RouterLink to="/reglages" class="round" :class="{ active: on('/reglages') }" :title="t('nav.settings')" :aria-label="t('nav.settings')">
           <AppIcon name="gear" />
         </RouterLink>
         <button
           type="button"
           class="round"
           :class="{ active: shareOpen }"
-          :title="shareSource?.reply ? 'Renvoyer cette liste' : 'Partager ma liste'"
-          :aria-label="shareSource?.reply ? 'Renvoyer cette liste' : 'Partager ma liste'"
+          :title="t(shareSource?.reply ? 'nav.reply' : 'nav.share')"
+          :aria-label="t(shareSource?.reply ? 'nav.reply' : 'nav.share')"
           :aria-expanded="shareOpen"
           :disabled="!canShare"
           @click="shareOpen = !shareOpen"
@@ -75,9 +76,9 @@ function startNewList() {
     <RouterView />
   </main>
   <footer class="bottom">
-    <RouterLink to="/aide">Aide</RouterLink>
+    <RouterLink to="/aide">{{ t('nav.help') }}</RouterLink>
     <span aria-hidden="true">·</span>
-    <RouterLink to="/a-propos">À propos</RouterLink>
+    <RouterLink to="/a-propos">{{ t('nav.about') }}</RouterLink>
   </footer>
 </template>
 

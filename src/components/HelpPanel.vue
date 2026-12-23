@@ -1,51 +1,11 @@
 <script setup>
 import AppIcon from '@/components/AppIcon.vue'
 
-// Each topic shows the icons of the buttons it explains.
-const SECTIONS = [
-  {
-    title: 'Ma liste',
-    icon: 'cart',
-    topics: [
-      { icons: ['cart'], name: 'Ma liste', text: 'Le panier en haut de l’écran ramène à votre liste, d’où que vous soyez.' },
-      { icons: ['add'], name: 'Ajouter', text: 'Tapez le nom d’un produit et touchez Ajouter. Dès les premières lettres, vos produits sont suggérés, sans tenir compte des accents ni des majuscules (« era » trouve « Sirop d’érable »). Un nom inconnu ouvre une fenêtre pour corriger le nom et choisir sa catégorie, puis l’ajoute à vos produits.' },
-      { icons: ['checkbox'], name: 'Cocher', text: 'Cochez un article quand il est dans le panier. Il est barré et passe au bas de sa catégorie.' },
-      { text: 'La quantité commence à 1. Écrivez ce que vous voulez : « 6 », « 2 L », « 500 g »…', name: 'Quantité', badge: 'Qté' },
-      { icons: ['close'], name: 'Retirer', text: 'Retire l’article de la liste. Le produit reste dans vos réglages.' },
-      { icons: ['sweep'], name: 'Retirer les articles cochés', text: 'Vide le panier : retire d’un coup tout ce qui est coché.' },
-      { icons: ['newList'], name: 'Nouvelle liste', text: 'Ce bouton, en haut à gauche, repart d’une liste vide. Vos produits et catégories sont conservés.' },
-    ],
-  },
-  {
-    title: 'Partager',
-    topics: [
-      { icons: ['share'], name: 'Partager', text: 'Le bouton de partage, en haut à droite, ouvre le partage. Écrivez un court message si vous voulez, puis touchez Copier le lien : le lien contient toute la liste et votre message. Collez-le dans un courriel ou un texto.' },
-      { icons: ['checkbox'], name: 'Liste reçue', text: 'La personne qui ouvre le lien voit votre message en haut de la liste. Elle peut seulement cocher les articles et changer les quantités. Elle ne peut rien ajouter ni retirer.' },
-      { icons: ['lock'], name: 'Déjà coché', text: 'Un article déjà coché dans le lien reste coché.' },
-      { icons: ['share'], name: 'Renvoyer cette liste', text: 'Sur une liste reçue, le même bouton de partage crée un nouveau lien avec les changements et, au besoin, une réponse.' },
-    ],
-  },
-  {
-    title: 'Réglages',
-    icon: 'gear',
-    topics: [
-      { icons: ['search'], name: 'Produits', text: 'Ajoutez des produits avec leur catégorie. La recherche filtre la liste, elle aussi sans tenir compte des accents.' },
-      { icons: ['pencil'], name: 'Modifier', text: 'Le crayon permet de renommer un produit ou de changer sa catégorie.' },
-      { icons: ['sortAlpha'], name: 'Ordre alphabétique', text: 'Les catégories sont classées de A à Z.' },
-      { icons: ['grip'], name: 'Ordre personnalisé', text: 'Faites glisser une catégorie par sa poignée pour suivre l’ordre des allées de votre épicerie. Cet ordre est conservé si vous passez en ordre alphabétique.' },
-      { icons: ['download', 'upload'], name: 'Sauvegarde', text: 'Exportez vos catégories et produits dans un fichier JSON, et importez-les sur un autre appareil.' },
-    ],
-  },
-  {
-    title: 'L’application',
-    topics: [
-      { icons: ['moon', 'sun'], name: 'Mode sombre ou clair', text: 'Le bouton lune ou soleil change l’affichage. Votre choix est retenu sur cet appareil.' },
-      { icons: ['install'], name: 'Installer', text: 'Dans Chrome ou Edge, choisissez « Installer l’application » (ou « Ajouter à l’écran d’accueil ») pour l’ouvrir comme une application.' },
-      { icons: ['offline'], name: 'Sans connexion', text: 'Une fois ouverte, l’application fonctionne même sans réseau, au fond du magasin.' },
-      { icons: ['lock'], name: 'Vos données', text: 'Vos listes restent sur votre appareil. Pas de compte, pas de serveur.' },
-    ],
-  },
-]
+import { computed } from 'vue'
+import { tm } from '@/i18n'
+
+// Each topic shows the icons of the buttons it explains (texts in src/locales).
+const SECTIONS = computed(() => tm('help'))
 </script>
 
 <template>

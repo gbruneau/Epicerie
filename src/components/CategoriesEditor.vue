@@ -1,6 +1,7 @@
 <script setup>
 import AppIcon from '@/components/AppIcon.vue'
 import { onBeforeUnmount, ref } from 'vue'
+import { t } from '@/i18n'
 import {
   addCategory,
   deleteCategory,
@@ -25,10 +26,7 @@ function rename(category, event) {
 
 function remove(category) {
   const n = productCount(category.id)
-  const msg = n
-    ? `Supprimer « ${category.name} » ? Ses ${n} produit(s) passeront dans « Sans catégorie ».`
-    : `Supprimer « ${category.name} » ?`
-  if (confirm(msg)) deleteCategory(category.id)
+  if (confirm(t('cat.confirmDelete', { name: category.name, n, none: t('common.noCategory') }))) deleteCategory(category.id)
 }
 
 // ---- Drag and drop (mouse, touch and pen, via pointer events) ------------
@@ -100,18 +98,18 @@ function keyMove(event, category, delta) {
 <template>
   <section class="card">
     <fieldset class="sort">
-      <legend>Ordre des catégories</legend>
+      <legend>{{ t('cat.order') }}</legend>
       <label>
         <input type="radio" :checked="state.categorySort === 'alpha'" @change="setCategorySort('alpha')" />
-        Alphabétique
+        {{ t('cat.alpha') }}
       </label>
       <label>
         <input type="radio" :checked="state.categorySort === 'custom'" @change="setCategorySort('custom')" />
-        Personnalisé
+        {{ t('cat.custom') }}
       </label>
     </fieldset>
     <p v-if="state.categorySort === 'custom'" class="hint">
-      Faites glisser les catégories par la poignée ⠿ pour les placer dans l’ordre de vos allées.
+      {{ t('cat.dragHint') }}
     </p>
 
     <TransitionGroup ref="list" tag="ol" name="row" :class="{ dragging: dragId }">
@@ -125,17 +123,17 @@ function keyMove(event, category, delta) {
           v-if="state.categorySort === 'custom'"
           type="button"
           class="icon handle"
-          :title="`Déplacer « ${category.name} »`"
-          :aria-label="`Déplacer « ${category.name} » (flèches haut et bas)`"
+          :title="t('cat.move', { name: category.name })"
+          :aria-label="t('cat.moveAria', { name: category.name })"
           @pointerdown="startDrag($event, category)"
           @keydown.up="keyMove($event, category, -1)"
           @keydown.down="keyMove($event, category, 1)"
         >
           <AppIcon name="grip" :size="20" />
         </button>
-        <input :value="category.name" aria-label="Nom de la catégorie" @change="rename(category, $event)" />
-        <span class="count" :title="`${productCount(category.id)} produit(s)`">{{ productCount(category.id) }}</span>
-        <button class="icon danger" title="Supprimer" aria-label="Supprimer" @click="remove(category)"
+        <input :value="category.name" :aria-label="t('cat.name')" @change="rename(category, $event)" />
+        <span class="count" :title="t('cat.count', { n: productCount(category.id) })">{{ productCount(category.id) }}</span>
+        <button class="icon danger" :title="t('common.delete')" :aria-label="t('common.delete')" @click="remove(category)"
             >
               <AppIcon name="close" :size="18" />
             </button>
@@ -143,8 +141,8 @@ function keyMove(event, category, delta) {
     </TransitionGroup>
 
     <form class="row" @submit.prevent="add">
-      <input v-model="newName" placeholder="Nouvelle catégorie" aria-label="Nouvelle catégorie" />
-      <button type="submit" :disabled="!newName.trim()">Ajouter</button>
+      <input v-model="newName" :placeholder="t('cat.new')" :aria-label="t('cat.new')" />
+      <button type="submit" :disabled="!newName.trim()">{{ t('common.add') }}</button>
     </form>
   </section>
 </template>

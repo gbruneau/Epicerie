@@ -5,6 +5,7 @@
 import { computed, onMounted, ref } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { findProductByName, sortedCategories } from '@/store'
+import { t } from '@/i18n'
 
 const props = defineProps({
   name: { type: String, required: true },
@@ -20,7 +21,7 @@ const category = ref(sortedCategories.value.some((c) => c.id === props.categoryI
 // The corrected name may be a product that already exists.
 const existing = computed(() => (name.value.trim() ? findProductByName(name.value) : null))
 const existingCategory = computed(
-  () => sortedCategories.value.find((c) => c.id === existing.value?.categoryId)?.name ?? 'Sans catégorie',
+  () => sortedCategories.value.find((c) => c.id === existing.value?.categoryId)?.name ?? t('common.noCategory'),
 )
 
 onMounted(() => {
@@ -42,33 +43,33 @@ function backdrop(event) {
 <template>
   <dialog ref="dialog" class="dialog" aria-labelledby="new-product-title" @close="emit('cancel')" @click="backdrop">
     <div class="dialog__head">
-      <h2 id="new-product-title" class="with-icon"><AppIcon name="add" :size="22" /> Nouveau produit</h2>
-      <button type="button" class="dialog__x" title="Fermer" aria-label="Fermer" @click="emit('cancel')">
+      <h2 id="new-product-title" class="with-icon"><AppIcon name="add" :size="22" /> {{ t('np.title') }}</h2>
+      <button type="button" class="dialog__x" :title="t('common.close')" :aria-label="t('common.close')" @click="emit('cancel')">
         <AppIcon name="close" :size="20" />
       </button>
     </div>
 
     <form @submit.prevent="submit">
-      <label for="new-product-name">Nom</label>
+      <label for="new-product-name">{{ t('np.name') }}</label>
       <input id="new-product-name" ref="nameInput" v-model="name" autocomplete="off" />
 
-      <label for="new-product-category">Catégorie</label>
+      <label for="new-product-category">{{ t('np.category') }}</label>
       <select id="new-product-category" v-model="category" :disabled="!!existing">
-        <option value="">Sans catégorie</option>
+        <option value="">{{ t('common.noCategory') }}</option>
         <option v-for="c in sortedCategories" :key="c.id" :value="c.id">{{ c.name }}</option>
       </select>
 
-      <p v-if="!name.trim()" class="note error">Le nom ne peut pas être vide.</p>
+      <p v-if="!name.trim()" class="note error">{{ t('np.empty') }}</p>
       <p v-else-if="existing" class="note">
-        « {{ existing.name }} » existe déjà ({{ existingCategory }}) : il sera ajouté à la liste tel quel.
+        {{ t('np.exists', { name: existing.name, category: existingCategory }) }}
       </p>
-      <p v-else class="note">Il sera ajouté à vos produits et à votre liste.</p>
+      <p v-else class="note">{{ t('np.willAdd') }}</p>
 
       <div class="dialog__actions">
         <button type="submit" class="with-icon" :disabled="!name.trim()">
-          <AppIcon name="cart" :size="18" /> Ajouter à la liste
+          <AppIcon name="cart" :size="18" /> {{ t('np.addToList') }}
         </button>
-        <button type="button" class="secondary" @click="emit('cancel')">Annuler</button>
+        <button type="button" class="secondary" @click="emit('cancel')">{{ t('common.cancel') }}</button>
       </div>
     </form>
   </dialog>

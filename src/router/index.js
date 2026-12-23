@@ -12,7 +12,7 @@ export default createRouter({
     { path: '/', name: 'list', component: ListView },
     { path: '/partage', name: 'shared', component: SharedView },
     { path: '/reglages', redirect: '/reglages/produits' },
-    { path: '/reglages/:tab(produits|categories|sauvegarde)', name: 'settings', component: SettingsView },
+    { path: '/reglages/:tab(produits|categories|preferences|sauvegarde)', name: 'settings', component: SettingsView },
     { path: '/aide', name: 'help', component: InfoView },
     { path: '/a-propos', name: 'about', component: InfoView },
     { path: '/:pathMatch(.*)*', redirect: '/' },
