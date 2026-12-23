@@ -90,8 +90,8 @@ export default {
   'prod.nameAria': 'Product name',
   'prod.onList': 'On the list: {q}',
   'prod.addToList': 'Add “{name}” to the list',
+  'prod.editTitle': 'Edit product',
   'prod.edit': 'Edit “{name}”',
-  'prod.deleteAria': 'Delete “{name}”',
   'prod.confirmDelete': 'Delete the product “{name}”? It will also be removed from the list.',
 
   // Settings: categories
@@ -195,7 +195,7 @@ export default {
       topics: [
         { icons: ['search'], name: 'Products', text: 'The New product button opens a window to give the name and category. The search filters the list, also ignoring accents.' },
         { icons: ['add'], name: 'Add to the list', text: 'A product’s + puts it on your list. If it is already there, its quantity goes up by 1 (“2” becomes “3”, “2 L” becomes “3 L”). A badge shows the quantity on the list.' },
-        { icons: ['pencil'], name: 'Edit', text: 'The pencil lets you rename a product or change its category.' },
+        { icons: ['pencil', 'delete'], name: 'Edit', text: 'The pencil, or tapping the name, opens a window to rename the product, change its category or delete it.' },
         { icons: ['add', 'pencil'], name: 'Categories', text: 'A category’s + opens a window to add a product to it. The pencil (or tapping its name) lets you rename or delete it; its products then move to “Uncategorized”. New category creates one.' },
         { icons: ['sortAlpha'], name: 'Alphabetical order', text: 'Categories are sorted from A to Z.' },
         { icons: ['grip'], name: 'Custom order', text: 'Drag a category by its handle to follow the order of your grocery store’s aisles. This order is kept if you switch to alphabetical.' },

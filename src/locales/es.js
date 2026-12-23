@@ -90,8 +90,8 @@ export default {
   'prod.nameAria': 'Nombre del producto',
   'prod.onList': 'En la lista: {q}',
   'prod.addToList': 'Añadir «{name}» a la lista',
+  'prod.editTitle': 'Modificar el producto',
   'prod.edit': 'Modificar «{name}»',
-  'prod.deleteAria': 'Eliminar «{name}»',
   'prod.confirmDelete': '¿Eliminar el producto «{name}»? También se quitará de la lista.',
 
   // Settings: categories
@@ -195,7 +195,7 @@ export default {
       topics: [
         { icons: ['search'], name: 'Productos', text: 'El botón Nuevo producto abre una ventana para indicar el nombre y la categoría. La búsqueda filtra la lista, también sin tener en cuenta los acentos.' },
         { icons: ['add'], name: 'Añadir a la lista', text: 'El + de un producto lo pone en su lista. Si ya está, su cantidad aumenta en 1 («2» pasa a «3», «2 L» pasa a «3 L»). Una pastilla muestra la cantidad en la lista.' },
-        { icons: ['pencil'], name: 'Modificar', text: 'El lápiz permite cambiar el nombre de un producto o su categoría.' },
+        { icons: ['pencil', 'delete'], name: 'Modificar', text: 'El lápiz, o tocar el nombre, abre una ventana para cambiar el nombre del producto, su categoría o eliminarlo.' },
         { icons: ['add', 'pencil'], name: 'Categorías', text: 'El + de una categoría abre una ventana para añadirle un producto. El lápiz (o tocar su nombre) permite cambiarle el nombre o eliminarla; sus productos pasan entonces a «Sin categoría». Nueva categoría crea una.' },
         { icons: ['sortAlpha'], name: 'Orden alfabético', text: 'Las categorías se ordenan de la A a la Z.' },
         { icons: ['grip'], name: 'Orden personalizado', text: 'Arrastre una categoría por su asa para seguir el orden de los pasillos de su tienda. Este orden se conserva si pasa al orden alfabético.' },

@@ -1,18 +1,16 @@
 <script setup>
 import AppIcon from '@/components/AppIcon.vue'
 import NewProductDialog from '@/components/NewProductDialog.vue'
+import ProductDialog from '@/components/ProductDialog.vue'
 import { matchScore } from '@/search'
-import { computed, nextTick, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { t } from '@/i18n'
 import {
   addOne,
   addProduct,
   byName,
-  deleteProduct,
   findProductByName,
   listQuantity,
-  renameProduct,
-  setProductCategory,
   sortedCategories,
   state,
 } from '@/store'
@@ -42,45 +40,8 @@ function add({ name, categoryId }) {
   adding.value = false
 }
 
-// ---- Editing one product (pencil icon) ----------------------------------
-
-const editId = ref(null)
-const editName = ref('')
-const editCategory = ref('')
-const editError = ref('')
-
-async function startEdit(product) {
-  editId.value = product.id
-  editName.value = product.name
-  editCategory.value = product.categoryId ?? ''
-  editError.value = ''
-  await nextTick()
-  const input = document.querySelector('.edit input')
-  input?.focus()
-  input?.select()
-}
-
-function cancelEdit() {
-  editId.value = null
-}
-
-function saveEdit(product) {
-  const name = editName.value.trim()
-  if (!name) {
-    editError.value = t('np.empty')
-    return
-  }
-  if (name !== product.name && !renameProduct(product.id, name)) {
-    editError.value = t('prod.exists', { name })
-    return
-  }
-  setProductCategory(product.id, editCategory.value)
-  editId.value = null
-}
-
-function remove(product) {
-  if (confirm(t('prod.confirmDelete', { name: product.name }))) deleteProduct(product.id)
-}
+// The product being edited in its dialog (pencil, or a tap on the name).
+const editing = ref(null)
 </script>
 
 <template>
@@ -100,36 +61,19 @@ function remove(product) {
       @add="add"
       @cancel="adding = false"
     />
+    <ProductDialog v-if="editing" :product="editing" @close="editing = null" />
 
     <p v-if="!groups.length" class="hint">{{ t('prod.none') }}</p>
     <div v-for="group in groups" :key="group.id" class="group">
       <h3>{{ group.name }}</h3>
       <ul>
         <li v-for="product in group.products" :key="product.id">
-          <form
-            v-if="editId === product.id"
-            class="edit"
-            @submit.prevent="saveEdit(product)"
-            @keydown.esc="cancelEdit"
-          >
-            <input :value="editName" :aria-label="t('prod.nameAria')" @input="editName = $event.target.value; editError = ''" />
-            <div class="edit__row">
-              <select v-model="editCategory" :aria-label="t('np.category')">
-                <option value="">{{ t('common.noCategory') }}</option>
-                <option v-for="c in sortedCategories" :key="c.id" :value="c.id">{{ c.name }}</option>
-              </select>
-              <button type="submit">{{ t('common.save') }}</button>
-              <button type="button" class="secondary" @click="cancelEdit">{{ t('common.cancel') }}</button>
-            </div>
-            <p v-if="editError" class="message">{{ editError }}</p>
-          </form>
-          <template v-else>
-            <span class="name">
+            <button type="button" class="name" @click="editing = product">
               {{ product.name }}
               <span v-if="listQuantity(product.id)" class="on-list" :title="t('prod.onList', { q: listQuantity(product.id) })">
                 <AppIcon name="checklist" :size="14" /> {{ listQuantity(product.id) }}
               </span>
-            </span>
+            </button>
             <button
               class="icon add"
               :title="t('prod.addToList', { name: product.name })"
@@ -142,19 +86,11 @@ function remove(product) {
               class="icon"
               :title="t('prod.edit', { name: product.name })"
               :aria-label="t('prod.edit', { name: product.name })"
-              @click="startEdit(product)"
+              @click="editing = product"
             >
               <AppIcon name="pencil" :size="18" />
             </button>
-            <button
-              class="icon danger"
-              :title="t('prod.deleteAria', { name: product.name })"
-              :aria-label="t('prod.deleteAria', { name: product.name })"
-              @click="remove(product)"
-            >
-              <AppIcon name="close" :size="18" />
-            </button>
-          </template>
+
         </li>
       </ul>
     </div>
@@ -202,8 +138,18 @@ li {
 .name {
   flex: 1;
   min-width: 0;
-  padding: 0.4rem 0;
+  padding: 0.55rem 0.3rem;
   overflow-wrap: anywhere;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.name:hover {
+  background: var(--line);
 }
 .on-list {
   display: inline-flex;
@@ -220,23 +166,5 @@ li {
 }
 .icon.add {
   color: var(--accent);
-}
-.edit {
-  flex: 1;
-  display: grid;
-  gap: 0.5rem;
-  padding: 0.5rem 0 0.6rem;
-}
-.edit__row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.edit__row select {
-  flex: 1 1 10rem;
-  min-width: 0;
-}
-.edit .message {
-  margin: 0;
 }
 </style>
