@@ -36,7 +36,7 @@ function startNewList() {
           <AppIcon name="newList" />
         </button>
         <RouterLink to="/" class="round" :class="{ active: route.path === '/' }" :title="t('nav.myList')" :aria-label="t('nav.myList')">
-          <AppIcon name="cart" />
+          <AppIcon name="checklist" />
         </RouterLink>
       </div>
       <div class="side">

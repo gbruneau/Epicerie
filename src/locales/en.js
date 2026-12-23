@@ -60,6 +60,7 @@ export default {
   'dprod.frozenPeas': 'Frozen peas',
   'dprod.orangeJuice': 'Orange juice',
   'dprod.dishSoap': 'Dish soap',
+  'dprod.foil': 'Aluminum foil',
   'dprod.paperTowels': 'Paper towels',
 
   // My list
@@ -100,8 +101,10 @@ export default {
   'cat.dragHint': 'Drag categories by their ⠿ handle to put them in the order of your store’s aisles.',
   'cat.move': 'Move “{name}”',
   'cat.moveAria': 'Move “{name}” (up and down arrows)',
-  'cat.name': 'Category name',
   'cat.count': ({ n }) => s(n, `${n} product`, `${n} products`),
+  'cat.editTitle': 'Edit category',
+  'cat.edit': 'Edit “{name}”',
+  'cat.addProduct': 'Add a product to “{name}”',
   'cat.new': 'New category',
   'cat.confirmDelete': ({ name, n, none }) =>
     n ? `Delete “${name}”? ${s(n, 'Its product', `Its ${n} products`)} will move to “${none}”.` : `Delete “${name}”?`,
@@ -166,9 +169,9 @@ export default {
   help: [
     {
       title: 'My list',
-      icon: 'cart',
+      icon: 'checklist',
       topics: [
-        { icons: ['cart'], name: 'My list', text: 'The cart at the top of the screen brings you back to your list, wherever you are.' },
+        { icons: ['checklist'], name: 'My list', text: 'The list icon at the top of the screen brings you back to your list, wherever you are.' },
         { icons: ['add'], name: 'Add', text: 'Type a product name and tap Add. From the first letters, your products are suggested, ignoring accents and capitals (“map” finds “Maple syrup”). An unknown name opens a window to correct the name and choose its category, then adds it to your products.' },
         { icons: ['checkbox'], name: 'Check', text: 'Check an item when it is in the cart. It is crossed out and moves to the bottom of its category.' },
         { badge: 'Qty', name: 'Quantity', text: 'The quantity starts at 1. Write whatever you like: “6”, “2 L”, “500 g”…' },
@@ -193,6 +196,7 @@ export default {
         { icons: ['search'], name: 'Products', text: 'The New product button opens a window to give the name and category. The search filters the list, also ignoring accents.' },
         { icons: ['add'], name: 'Add to the list', text: 'A product’s + puts it on your list. If it is already there, its quantity goes up by 1 (“2” becomes “3”, “2 L” becomes “3 L”). A badge shows the quantity on the list.' },
         { icons: ['pencil'], name: 'Edit', text: 'The pencil lets you rename a product or change its category.' },
+        { icons: ['add', 'pencil'], name: 'Categories', text: 'A category’s + opens a window to add a product to it. The pencil (or tapping its name) lets you rename or delete it; its products then move to “Uncategorized”. New category creates one.' },
         { icons: ['sortAlpha'], name: 'Alphabetical order', text: 'Categories are sorted from A to Z.' },
         { icons: ['grip'], name: 'Custom order', text: 'Drag a category by its handle to follow the order of your grocery store’s aisles. This order is kept if you switch to alphabetical.' },
         { badge: 'EN', name: 'Language', text: 'In Preferences: French, English or Spanish. In automatic mode, the device’s language (English for any other language).' },

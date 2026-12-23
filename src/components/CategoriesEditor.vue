@@ -1,32 +1,27 @@
 <script setup>
 import AppIcon from '@/components/AppIcon.vue'
+import CategoryDialog from '@/components/CategoryDialog.vue'
+import NewProductDialog from '@/components/NewProductDialog.vue'
 import { onBeforeUnmount, ref } from 'vue'
 import { t } from '@/i18n'
 import {
-  addCategory,
-  deleteCategory,
+  addProduct,
+  findProductByName,
   moveCategory,
   moveCategoryTo,
   productCount,
-  renameCategory,
   setCategorySort,
   sortedCategories,
   state,
 } from '@/store'
 
-const newName = ref('')
+// Dialogs: a category to edit ('new' for a new one), or a category to add a product to.
+const editing = ref(null)
+const addingTo = ref(null)
 
-function add() {
-  if (addCategory(newName.value)) newName.value = ''
-}
-
-function rename(category, event) {
-  if (!renameCategory(category.id, event.target.value)) event.target.value = category.name
-}
-
-function remove(category) {
-  const n = productCount(category.id)
-  if (confirm(t('cat.confirmDelete', { name: category.name, n, none: t('common.noCategory') }))) deleteCategory(category.id)
+function addTo({ name, categoryId }) {
+  if (!findProductByName(name)) addProduct(name, categoryId)
+  addingTo.value = null
 }
 
 // ---- Drag and drop (mouse, touch and pen, via pointer events) ------------
@@ -131,19 +126,44 @@ function keyMove(event, category, delta) {
         >
           <AppIcon name="grip" :size="20" />
         </button>
-        <input :value="category.name" :aria-label="t('cat.name')" @change="rename(category, $event)" />
-        <span class="count" :title="t('cat.count', { n: productCount(category.id) })">{{ productCount(category.id) }}</span>
-        <button class="icon danger" :title="t('common.delete')" :aria-label="t('common.delete')" @click="remove(category)"
-            >
-              <AppIcon name="close" :size="18" />
-            </button>
+        <button type="button" class="cat" @click="editing = category">
+          <span class="cat__name">{{ category.name }}</span>
+          <span class="count" :title="t('cat.count', { n: productCount(category.id) })">{{ productCount(category.id) }}</span>
+        </button>
+        <button
+          type="button"
+          class="icon add"
+          :title="t('cat.addProduct', { name: category.name })"
+          :aria-label="t('cat.addProduct', { name: category.name })"
+          @click="addingTo = category"
+        >
+          <AppIcon name="add" :size="20" />
+        </button>
+        <button
+          type="button"
+          class="icon"
+          :title="t('cat.edit', { name: category.name })"
+          :aria-label="t('cat.edit', { name: category.name })"
+          @click="editing = category"
+        >
+          <AppIcon name="pencil" :size="18" />
+        </button>
       </li>
     </TransitionGroup>
 
-    <form class="row" @submit.prevent="add">
-      <input v-model="newName" :placeholder="t('cat.new')" :aria-label="t('cat.new')" />
-      <button type="submit" :disabled="!newName.trim()">{{ t('common.add') }}</button>
-    </form>
+    <button type="button" class="with-icon" @click="editing = 'new'">
+      <AppIcon name="add" :size="20" /> {{ t('cat.new') }}
+    </button>
+
+    <CategoryDialog v-if="editing" :category="editing === 'new' ? null : editing" @close="editing = null" />
+    <NewProductDialog
+      v-if="addingTo"
+      name=""
+      :category-id="addingTo.id"
+      :to-list="false"
+      @add="addTo"
+      @cancel="addingTo = null"
+    />
   </section>
 </template>
 
@@ -160,6 +180,9 @@ function keyMove(event, category, delta) {
   font-weight: 600;
   margin-bottom: 0.4rem;
   padding: 0;
+}
+.sort input {
+  accent-color: var(--accent);
 }
 .sort label {
   display: flex;
@@ -186,9 +209,31 @@ li {
   border-radius: 10px;
   background: var(--surface);
 }
-li input {
+.cat {
   flex: 1;
   min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.4rem;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.cat:hover {
+  background: var(--line);
+}
+.cat__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.icon.add {
+  color: var(--accent);
 }
 .count {
   min-width: 2rem;

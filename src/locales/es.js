@@ -60,6 +60,7 @@ export default {
   'dprod.frozenPeas': 'Guisantes congelados',
   'dprod.orangeJuice': 'Jugo de naranja',
   'dprod.dishSoap': 'Lavavajillas',
+  'dprod.foil': 'Papel de aluminio',
   'dprod.paperTowels': 'Papel de cocina',
 
   // My list
@@ -100,8 +101,10 @@ export default {
   'cat.dragHint': 'Arrastre las categorías por el asa ⠿ para ponerlas en el orden de los pasillos de su tienda.',
   'cat.move': 'Mover «{name}»',
   'cat.moveAria': 'Mover «{name}» (flechas arriba y abajo)',
-  'cat.name': 'Nombre de la categoría',
   'cat.count': ({ n }) => s(n, `${n} producto`, `${n} productos`),
+  'cat.editTitle': 'Modificar la categoría',
+  'cat.edit': 'Modificar «{name}»',
+  'cat.addProduct': 'Añadir un producto a «{name}»',
   'cat.new': 'Nueva categoría',
   'cat.confirmDelete': ({ name, n, none }) =>
     n ? `¿Eliminar «${name}»? ${s(n, 'Su producto pasará', `Sus ${n} productos pasarán`)} a «${none}».` : `¿Eliminar «${name}»?`,
@@ -166,9 +169,9 @@ export default {
   help: [
     {
       title: 'Mi lista',
-      icon: 'cart',
+      icon: 'checklist',
       topics: [
-        { icons: ['cart'], name: 'Mi lista', text: 'El carrito en la parte superior de la pantalla vuelve a su lista, esté donde esté.' },
+        { icons: ['checklist'], name: 'Mi lista', text: 'El icono de lista en la parte superior de la pantalla vuelve a su lista, esté donde esté.' },
         { icons: ['add'], name: 'Añadir', text: 'Escriba el nombre de un producto y toque Añadir. Desde las primeras letras se sugieren sus productos, sin tener en cuenta acentos ni mayúsculas («salmon» encuentra «Salmón»). Un nombre desconocido abre una ventana para corregir el nombre y elegir su categoría, y luego lo añade a sus productos.' },
         { icons: ['checkbox'], name: 'Marcar', text: 'Marque un artículo cuando esté en el carrito. Queda tachado y pasa al final de su categoría.' },
         { badge: 'Cant.', name: 'Cantidad', text: 'La cantidad empieza en 1. Escriba lo que quiera: «6», «2 L», «500 g»…' },
@@ -193,6 +196,7 @@ export default {
         { icons: ['search'], name: 'Productos', text: 'El botón Nuevo producto abre una ventana para indicar el nombre y la categoría. La búsqueda filtra la lista, también sin tener en cuenta los acentos.' },
         { icons: ['add'], name: 'Añadir a la lista', text: 'El + de un producto lo pone en su lista. Si ya está, su cantidad aumenta en 1 («2» pasa a «3», «2 L» pasa a «3 L»). Una pastilla muestra la cantidad en la lista.' },
         { icons: ['pencil'], name: 'Modificar', text: 'El lápiz permite cambiar el nombre de un producto o su categoría.' },
+        { icons: ['add', 'pencil'], name: 'Categorías', text: 'El + de una categoría abre una ventana para añadirle un producto. El lápiz (o tocar su nombre) permite cambiarle el nombre o eliminarla; sus productos pasan entonces a «Sin categoría». Nueva categoría crea una.' },
         { icons: ['sortAlpha'], name: 'Orden alfabético', text: 'Las categorías se ordenan de la A a la Z.' },
         { icons: ['grip'], name: 'Orden personalizado', text: 'Arrastre una categoría por su asa para seguir el orden de los pasillos de su tienda. Este orden se conserva si pasa al orden alfabético.' },
         { badge: 'ES', name: 'Idioma', text: 'En Preferencias: francés, inglés o español. En modo automático, el idioma del dispositivo (inglés para los demás idiomas).' },

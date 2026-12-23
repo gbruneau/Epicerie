@@ -127,7 +127,7 @@ function remove(product) {
             <span class="name">
               {{ product.name }}
               <span v-if="listQuantity(product.id)" class="on-list" :title="t('prod.onList', { q: listQuantity(product.id) })">
-                <AppIcon name="cart" :size="14" /> {{ listQuantity(product.id) }}
+                <AppIcon name="checklist" :size="14" /> {{ listQuantity(product.id) }}
               </span>
             </span>
             <button

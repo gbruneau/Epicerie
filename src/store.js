@@ -25,8 +25,11 @@ const DEFAULTS = [
   ['pantry', ['pasta', 'rice', 'coffee', 'mapleSyrup']],
   ['frozen', ['frozenPeas']],
   ['drinks', ['orangeJuice']],
-  ['cleaning', ['dishSoap', 'paperTowels']],
+  ['cleaning', ['dishSoap', 'paperTowels', 'foil']],
 ]
+// Bumped when default products are added: existing users get the new ones once.
+const DEFAULTS_VERSION = 2
+const ADDED_IN = { foil: 2 }
 const CATEGORY_KEYS = DEFAULTS.map(([key]) => key)
 const PRODUCT_KEYS = DEFAULTS.flatMap(([, products]) => products)
 
@@ -38,7 +41,22 @@ function defaults() {
     categories.push(category)
     for (const p of productKeys) products.push({ id: uid(), key: p, name: t(`dprod.${p}`), categoryId: category.id })
   }
-  return { categories, categorySort: 'custom', products, items: [] }
+  return { categories, categorySort: 'custom', products, items: [], defaultsVersion: DEFAULTS_VERSION }
+}
+
+/** Adds default products that came out after the user's data was created (once only). */
+function addNewDefaults(data) {
+  const from = data.defaultsVersion ?? 1
+  for (const [categoryKey, productKeys] of DEFAULTS) {
+    for (const key of productKeys) {
+      if (!(ADDED_IN[key] > from)) continue
+      const names = allTexts(`dprod.${key}`)
+      if (data.products.some((p) => p.key === key || names.some((n) => sameName(n, p.name)))) continue
+      const category = data.categories.find((c) => c.key === categoryKey)
+      data.products.push({ id: uid(), key, name: t(`dprod.${key}`), categoryId: category?.id ?? null })
+    }
+  }
+  data.defaultsVersion = DEFAULTS_VERSION
 }
 
 /** The default key whose name, in any language, is this name. */
@@ -76,6 +94,7 @@ function load() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
     if (saved && Array.isArray(saved.categories) && Array.isArray(saved.products) && Array.isArray(saved.items)) {
       assignKeys(saved)
+      addNewDefaults(saved)
       return { ...defaults(), ...saved }
     }
   } catch {
@@ -86,11 +105,14 @@ function load() {
 
 export const state = reactive(load())
 
-watch(state, () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state)), { deep: true })
+const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+watch(state, save, { deep: true })
 
 // Default names follow the interface language.
 relabel(state)
 watch(lang, () => relabel(state))
+// Save what loading changed (keys, new default products), so it happens once.
+save()
 
 // ---- Categories -----------------------------------------------------------
 

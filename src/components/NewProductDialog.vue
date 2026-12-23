@@ -71,7 +71,7 @@ function backdrop(event) {
 
       <div class="dialog__actions">
         <button type="submit" class="with-icon" :disabled="blocked">
-          <AppIcon :name="toList ? 'cart' : 'add'" :size="18" /> {{ t(toList ? 'np.addToList' : 'common.add') }}
+          <AppIcon :name="toList ? 'checklist' : 'add'" :size="18" /> {{ t(toList ? 'np.addToList' : 'common.add') }}
         </button>
         <button type="button" class="secondary" @click="emit('cancel')">{{ t('common.cancel') }}</button>
       </div>
