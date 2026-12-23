@@ -62,6 +62,10 @@ is no unit test suite; changes are verified in a browser (headless Chrome).
   (`#0b7f86` light, `#40d0d0` dark); keep text on it at WCAG AA contrast.
 - Dialogs are native `<dialog>` opened with `showModal()`, styled by the
   shared `.dialog`, `.dialog__head`, `.dialog__x`, `.dialog__actions` classes.
+- Text fields that react while typing (search, suggestions, duplicate checks,
+  counters) use `:value` + `@input`, not `v-model`: Android keyboards keep the
+  current word "in composition", and `v-model` only updates once the word is
+  committed (space or keyboard closed).
 - Product name comparisons go through `sameName` / `fold`, never `===`.
 - Changing the stored data shape needs care: existing users have data in
   localStorage under `epicerie:v1`, and settings exports (JSON) must still import.

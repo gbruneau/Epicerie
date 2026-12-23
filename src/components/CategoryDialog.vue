@@ -63,7 +63,7 @@ function backdrop(event) {
 
     <form @submit.prevent="save">
       <label for="category-name">{{ t('np.name') }}</label>
-      <input id="category-name" ref="nameInput" v-model="name" autocomplete="off" />
+      <input id="category-name" ref="nameInput" :value="name" autocomplete="off" @input="name = $event.target.value" />
       <p v-if="error" class="note error">{{ error }}</p>
       <p v-else-if="category" class="note">{{ t('cat.count', { n: count }) }}</p>
 

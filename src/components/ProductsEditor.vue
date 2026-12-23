@@ -86,7 +86,7 @@ function remove(product) {
 <template>
   <section class="card">
     <div class="tools">
-      <input v-model="filter" class="filter" type="search" :placeholder="t('prod.search')" :aria-label="t('prod.searchAria')" />
+      <input :value="filter" class="filter" @input="filter = $event.target.value" type="search" :placeholder="t('prod.search')" :aria-label="t('prod.searchAria')" />
       <button type="button" class="with-icon" @click="adding = true">
         <AppIcon name="add" :size="20" /> {{ t('prod.newBtn') }}
       </button>
@@ -112,7 +112,7 @@ function remove(product) {
             @submit.prevent="saveEdit(product)"
             @keydown.esc="cancelEdit"
           >
-            <input v-model="editName" :aria-label="t('prod.nameAria')" @input="editError = ''" />
+            <input :value="editName" :aria-label="t('prod.nameAria')" @input="editName = $event.target.value; editError = ''" />
             <div class="edit__row">
               <select v-model="editCategory" :aria-label="t('np.category')">
                 <option value="">{{ t('common.noCategory') }}</option>

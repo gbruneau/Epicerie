@@ -32,7 +32,9 @@ const highlighted = ref(-1)
 const showSuggestions = ref(false)
 const listOpen = computed(() => showSuggestions.value && suggestions.value.length > 0 && !(suggestions.value.length === 1 && match.value))
 
-function typed() {
+// Read on every keystroke: v-model waits until an Android keyboard commits the word.
+function typed(event) {
+  name.value = event.target.value
   showSuggestions.value = true
   highlighted.value = -1
 }
@@ -93,7 +95,7 @@ function cancelNew() {
       <div class="add__box">
         <input
           ref="nameInput"
-          v-model="name"
+          :value="name"
           :placeholder="t('list.addPh')"
           :aria-label="t('list.addAria')"
           autocomplete="off"
@@ -102,7 +104,7 @@ function cancelNew() {
           aria-controls="suggestions"
           :aria-expanded="listOpen"
           :aria-activedescendant="highlighted >= 0 ? 'suggestion-' + highlighted : undefined"
-          @input="typed"
+          @input="typed($event)"
           @focus="showSuggestions = true"
           @blur="showSuggestions = false"
           @keydown.down.prevent="moveHighlight(1)"
@@ -148,7 +150,8 @@ function cancelNew() {
             <span class="item__name">{{ product.name }}</span>
           </label>
           <input
-            v-model="item.quantity"
+            :value="item.quantity"
+            @input="item.quantity = $event.target.value"
             class="item__qty"
             :placeholder="t('common.qty')"
             :aria-label="t('common.quantity')"

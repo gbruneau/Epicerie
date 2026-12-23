@@ -54,7 +54,7 @@ function backdrop(event) {
 
     <form @submit.prevent="submit">
       <label for="new-product-name">{{ t('np.name') }}</label>
-      <input id="new-product-name" ref="nameInput" v-model="name" autocomplete="off" />
+      <input id="new-product-name" ref="nameInput" :value="name" autocomplete="off" @input="name = $event.target.value" />
 
       <label for="new-product-category">{{ t('np.category') }}</label>
       <select id="new-product-category" v-model="category" :disabled="!!existing">

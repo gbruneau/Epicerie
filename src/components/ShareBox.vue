@@ -71,11 +71,11 @@ function selectAll(event) {
       <textarea
         id="share-message"
         ref="messageInput"
-        v-model="message"
+        :value="message"
         rows="2"
         :maxlength="MESSAGE_MAX"
         :placeholder="t('share.placeholder')"
-        @input="link = ''"
+        @input="message = $event.target.value; link = ''"
       />
       <p class="share-box__count">{{ message.length }} / {{ MESSAGE_MAX }}</p>
       <div v-if="!link" class="share-box__actions">

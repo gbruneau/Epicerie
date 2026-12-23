@@ -70,7 +70,7 @@ registerShare({ groups: () => groups.value, enabled: () => items.value.length > 
               />
               <span class="item__name">{{ localName('product', item.name) }}</span>
             </label>
-            <input v-model="item.quantity" class="item__qty" :placeholder="t('common.qty')" :aria-label="t('common.quantity')" />
+            <input :value="item.quantity" @input="item.quantity = $event.target.value" class="item__qty" :placeholder="t('common.qty')" :aria-label="t('common.quantity')" />
           </li>
         </ul>
       </div>
