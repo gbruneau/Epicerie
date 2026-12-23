@@ -185,7 +185,7 @@ export default {
       title: 'Ma liste',
       icon: 'checklist',
       topics: [
-        { icons: ['checklist'], name: 'Ma liste', text: 'L’icône de liste en haut de l’écran ramène à votre liste, d’où que vous soyez.' },
+        { icons: ['app'], name: 'Ma liste', text: 'L’icône de l’application, en haut à gauche, ramène à votre liste, d’où que vous soyez.' },
         { icons: ['add'], name: 'Ajouter', text: 'Tapez le nom d’un produit et touchez Ajouter. Dès les premières lettres, vos produits sont suggérés, sans tenir compte des accents ni des majuscules (« era » trouve « Sirop d’érable »). Un nom inconnu ouvre une fenêtre pour corriger le nom et choisir sa catégorie, puis l’ajoute à vos produits.' },
         { icons: ['add'], name: 'Produits d’une catégorie', text: 'Le + à droite du nom d’une catégorie ouvre la liste de ses produits. Touchez + pour en mettre un sur la liste ; s’il y est déjà, sa quantité augmente de 1.' },
         { icons: ['checkbox'], name: 'Cocher', text: 'Cochez un article quand il est dans le panier. Il est barré et passe au bas de sa catégorie.' },

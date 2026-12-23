@@ -185,7 +185,7 @@ export default {
       title: 'Mi lista',
       icon: 'checklist',
       topics: [
-        { icons: ['checklist'], name: 'Mi lista', text: 'El icono de lista en la parte superior de la pantalla vuelve a su lista, esté donde esté.' },
+        { icons: ['app'], name: 'Mi lista', text: 'El icono de la aplicación, arriba a la izquierda, vuelve a su lista, esté donde esté.' },
         { icons: ['add'], name: 'Añadir', text: 'Escriba el nombre de un producto y toque Añadir. Desde las primeras letras se sugieren sus productos, sin tener en cuenta acentos ni mayúsculas («salmon» encuentra «Salmón»). Un nombre desconocido abre una ventana para corregir el nombre y elegir su categoría, y luego lo añade a sus productos.' },
         { icons: ['add'], name: 'Productos de una categoría', text: 'El + a la derecha del nombre de una categoría abre la lista de sus productos. Toque + para poner uno en la lista; si ya está, su cantidad aumenta en 1.' },
         { icons: ['checkbox'], name: 'Marcar', text: 'Marque un artículo cuando esté en el carrito. Queda tachado y pasa al final de su categoría.' },

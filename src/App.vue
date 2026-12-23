@@ -34,15 +34,12 @@ function startNewList() {
   <header class="top">
     <nav class="bar" :aria-label="t('nav.toolbar')">
       <div class="side">
-        <RouterLink to="/" class="logo" :title="t('app.name')" :aria-label="t('app.name')">
+        <RouterLink to="/" class="logo" :title="t('nav.myList')" :aria-label="t('nav.myList')">
           <img src="/favicon.svg" alt="" width="36" height="36" />
         </RouterLink>
         <button type="button" class="round" :title="t('nav.newList')" :aria-label="t('nav.newList')" :disabled="!state.items.length" @click="startNewList">
           <AppIcon name="newList" />
         </button>
-        <RouterLink to="/" class="round" :class="{ active: route.path === '/' }" :title="t('nav.myList')" :aria-label="t('nav.myList')">
-          <AppIcon name="checklist" />
-        </RouterLink>
         <button
           type="button"
           class="round filter"
@@ -186,7 +183,7 @@ function startNewList() {
     height: 2rem !important;
   }
 }
-@media (max-width: 380px) {
+@media (max-width: 359px) {
   .round {
     width: 2.25rem;
     height: 2.25rem;
