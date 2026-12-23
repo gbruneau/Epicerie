@@ -150,6 +150,7 @@ export default {
   'share.copied': 'Lien copié dans le presse-papiers. Collez-le dans un message.',
   'share.copyThis': 'Copiez ce lien et envoyez-le :',
   'share.linkAria': 'Lien de partage',
+  'share.filtered': 'Liste filtrée : seules les catégories affichées seront partagées.',
   'share.send': 'Envoyer…',
 
   // Received list
@@ -188,7 +189,7 @@ export default {
         { badge: 'Qté', name: 'Quantité', text: 'La quantité commence à 1. Écrivez ce que vous voulez : « 6 », « 2 L », « 500 g »…' },
         { icons: ['close'], name: 'Retirer', text: 'Retire l’article de la liste. Le produit reste dans vos réglages.' },
         { icons: ['sweep'], name: 'Retirer les articles cochés', text: 'Vide le panier : retire d’un coup tout ce qui est coché.' },
-        { icons: ['filter'], name: 'Filtrer', text: 'L’entonnoir, en haut à gauche, ouvre une fenêtre où choisir une ou plusieurs catégories d’un toucher : la liste n’affiche plus qu’elles. Un bandeau le rappelle, avec Effacer le filtre. Un produit que vous ajoutez reste visible. Le partage envoie toujours toute la liste.' },
+        { icons: ['filter'], name: 'Filtrer', text: 'L’entonnoir, en haut à gauche, ouvre une fenêtre où choisir une ou plusieurs catégories d’un toucher : la liste n’affiche plus qu’elles. Un bandeau le rappelle, avec Effacer le filtre. Un produit que vous ajoutez reste visible. Le partage n’envoie que les catégories affichées.' },
         { icons: ['newList'], name: 'Nouvelle liste', text: 'Ce bouton, en haut à gauche, repart d’une liste vide. Vos produits et catégories sont conservés.' },
       ],
     },

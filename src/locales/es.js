@@ -150,6 +150,7 @@ export default {
   'share.copied': 'Enlace copiado al portapapeles. Péguelo en un mensaje.',
   'share.copyThis': 'Copie este enlace y envíelo:',
   'share.linkAria': 'Enlace para compartir',
+  'share.filtered': 'Lista filtrada: solo se compartirán las categorías visibles.',
   'share.send': 'Enviar…',
 
   // Received list
@@ -188,7 +189,7 @@ export default {
         { badge: 'Cant.', name: 'Cantidad', text: 'La cantidad empieza en 1. Escriba lo que quiera: «6», «2 L», «500 g»…' },
         { icons: ['close'], name: 'Quitar', text: 'Quita el artículo de la lista. El producto se queda en sus ajustes.' },
         { icons: ['sweep'], name: 'Quitar los artículos marcados', text: 'Vacía el carrito: quita de una vez todo lo marcado.' },
-        { icons: ['filter'], name: 'Filtrar', text: 'El embudo, arriba a la izquierda, abre una ventana para tocar una o varias categorías: la lista solo muestra esas. Un aviso lo recuerda, con Quitar el filtro. Un producto que añada sigue visible. Compartir siempre envía toda la lista.' },
+        { icons: ['filter'], name: 'Filtrar', text: 'El embudo, arriba a la izquierda, abre una ventana para tocar una o varias categorías: la lista solo muestra esas. Un aviso lo recuerda, con Quitar el filtro. Un producto que añada sigue visible. Compartir solo envía las categorías visibles.' },
         { icons: ['newList'], name: 'Nueva lista', text: 'Este botón, arriba a la izquierda, empieza de nuevo con una lista vacía. Sus productos y categorías se conservan.' },
       ],
     },

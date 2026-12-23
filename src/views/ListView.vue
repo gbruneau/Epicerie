@@ -66,7 +66,7 @@ const hiddenCount = computed(() => state.items.length - shownRows.value.length)
 const doneCount = computed(() => shownRows.value.filter((r) => r.item.done).length)
 const leftCount = computed(() => shownRows.value.length - doneCount.value)
 
-registerShare({ groups: ownGroups, enabled: () => state.items.length > 0 })
+registerShare({ groups: ownGroups, enabled: () => shownRows.value.length > 0 })
 
 function add() {
   if (listOpen.value && highlighted.value >= 0) return pick(suggestions.value[highlighted.value])

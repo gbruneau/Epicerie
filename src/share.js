@@ -3,6 +3,7 @@
 // nothing is stored on a server:  https://…/#/partage?l=<data>
 import { reactive, watch } from 'vue'
 import { groupedItems } from '@/store'
+import { isShown } from '@/filter'
 
 // ---- Encoding --------------------------------------------------------------
 
@@ -52,9 +53,9 @@ export async function decodeList(text) {
   return { message: typeof data.m === 'string' ? data.m.slice(0, MESSAGE_MAX) : '', groups }
 }
 
-/** The user's own list, in the groups shown on the list page. */
+/** The user's own list, in the groups shown on the list page (the category filter applies). */
 export function ownGroups() {
-  return groupedItems.value.map((g) => ({
+  return groupedItems.value.filter((g) => isShown(g.id)).map((g) => ({
     name: g.name,
     items: g.rows.map(({ item, product }) => ({ name: product.name, quantity: item.quantity, done: item.done })),
   }))

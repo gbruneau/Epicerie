@@ -150,6 +150,7 @@ export default {
   'share.copied': 'Link copied to the clipboard. Paste it into a message.',
   'share.copyThis': 'Copy this link and send it:',
   'share.linkAria': 'Share link',
+  'share.filtered': 'Filtered list: only the categories shown will be shared.',
   'share.send': 'Send…',
 
   // Received list
@@ -188,7 +189,7 @@ export default {
         { badge: 'Qty', name: 'Quantity', text: 'The quantity starts at 1. Write whatever you like: “6”, “2 L”, “500 g”…' },
         { icons: ['close'], name: 'Remove', text: 'Removes the item from the list. The product stays in your settings.' },
         { icons: ['sweep'], name: 'Remove checked items', text: 'Empties the cart: removes everything checked at once.' },
-        { icons: ['filter'], name: 'Filter', text: 'The funnel, at the top left, opens a window to tap one or more categories: the list then shows only those. A banner reminds you, with Clear filter. A product you add stays visible. Sharing always sends the whole list.' },
+        { icons: ['filter'], name: 'Filter', text: 'The funnel, at the top left, opens a window to tap one or more categories: the list then shows only those. A banner reminds you, with Clear filter. A product you add stays visible. Sharing sends only the categories shown.' },
         { icons: ['newList'], name: 'New list', text: 'This button, at the top left, starts again from an empty list. Your products and categories are kept.' },
       ],
     },
