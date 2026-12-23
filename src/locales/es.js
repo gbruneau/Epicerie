@@ -68,6 +68,8 @@ export default {
   'list.addAria': 'Producto por añadir',
   'list.onList': 'en la lista',
   'list.empty': 'La lista está vacía. Añada un producto arriba.',
+  'cp.open': 'Añadir productos de «{name}»',
+  'cp.hint': 'Toque + para poner un producto en la lista o sumar 1 a su cantidad.',
   'list.remove': 'Quitar de la lista',
   'list.clearDone': 'Quitar los artículos marcados',
 
@@ -173,6 +175,7 @@ export default {
       topics: [
         { icons: ['checklist'], name: 'Mi lista', text: 'El icono de lista en la parte superior de la pantalla vuelve a su lista, esté donde esté.' },
         { icons: ['add'], name: 'Añadir', text: 'Escriba el nombre de un producto y toque Añadir. Desde las primeras letras se sugieren sus productos, sin tener en cuenta acentos ni mayúsculas («salmon» encuentra «Salmón»). Un nombre desconocido abre una ventana para corregir el nombre y elegir su categoría, y luego lo añade a sus productos.' },
+        { icons: ['add'], name: 'Productos de una categoría', text: 'El + a la derecha del nombre de una categoría abre la lista de sus productos. Toque + para poner uno en la lista; si ya está, su cantidad aumenta en 1.' },
         { icons: ['checkbox'], name: 'Marcar', text: 'Marque un artículo cuando esté en el carrito. Queda tachado y pasa al final de su categoría.' },
         { badge: 'Cant.', name: 'Cantidad', text: 'La cantidad empieza en 1. Escriba lo que quiera: «6», «2 L», «500 g»…' },
         { icons: ['close'], name: 'Quitar', text: 'Quita el artículo de la lista. El producto se queda en sus ajustes.' },

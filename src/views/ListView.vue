@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
+import CategoryProductsDialog from '@/components/CategoryProductsDialog.vue'
 import NewProductDialog from '@/components/NewProductDialog.vue'
 import { ownGroups } from '@/share'
 import { registerShare } from '@/toolbar'
@@ -18,6 +19,8 @@ import {
 } from '@/store'
 
 const name = ref('')
+// The category whose products are shown in a dialog (the + of a category heading).
+const browsing = ref(null)
 // A name that is not a product yet opens the new product dialog. The
 // category chosen last time is offered first.
 const newName = ref(null)
@@ -142,7 +145,18 @@ function cancelNew() {
     </p>
 
     <div v-for="group in groupedItems" :key="group.id" class="group">
-      <h2>{{ group.name }}</h2>
+      <h2>
+        <span>{{ group.name }}</span>
+        <button
+          type="button"
+          class="icon add"
+          :title="t('cp.open', { name: group.name })"
+          :aria-label="t('cp.open', { name: group.name })"
+          @click="browsing = group"
+        >
+          <AppIcon name="add" :size="20" />
+        </button>
+      </h2>
       <ul>
         <li v-for="{ item, product } in group.rows" :key="item.id" :class="{ done: item.done }">
           <label class="item">
@@ -162,6 +176,8 @@ function cancelNew() {
         </li>
       </ul>
     </div>
+
+    <CategoryProductsDialog v-if="browsing" :category-id="browsing.id" :name="browsing.name" @close="browsing = null" />
 
     <footer v-if="state.items.length" class="summary">
       <span>{{ t('common.summary', { left: leftCount, done: doneCount }) }}</span>
@@ -224,13 +240,21 @@ function cancelNew() {
   margin-top: 1.25rem;
 }
 h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--accent);
   border-bottom: 2px solid var(--accent);
-  padding-bottom: 0.25rem;
+  padding-bottom: 0.1rem;
   margin: 0 0 0.25rem;
+}
+h2 .icon.add {
+  color: var(--accent);
+  margin: -0.3rem 0 -0.2rem;
 }
 ul {
   list-style: none;

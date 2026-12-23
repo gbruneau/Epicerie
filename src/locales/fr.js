@@ -68,6 +68,8 @@ export default {
   'list.addAria': 'Produit à ajouter',
   'list.onList': 'sur la liste',
   'list.empty': 'La liste est vide. Ajoutez un produit ci-dessus.',
+  'cp.open': 'Ajouter des produits de « {name} »',
+  'cp.hint': 'Touchez + pour mettre un produit sur la liste, ou ajouter 1 à sa quantité.',
   'list.remove': 'Retirer de la liste',
   'list.clearDone': 'Retirer les articles cochés',
 
@@ -173,6 +175,7 @@ export default {
       topics: [
         { icons: ['checklist'], name: 'Ma liste', text: 'L’icône de liste en haut de l’écran ramène à votre liste, d’où que vous soyez.' },
         { icons: ['add'], name: 'Ajouter', text: 'Tapez le nom d’un produit et touchez Ajouter. Dès les premières lettres, vos produits sont suggérés, sans tenir compte des accents ni des majuscules (« era » trouve « Sirop d’érable »). Un nom inconnu ouvre une fenêtre pour corriger le nom et choisir sa catégorie, puis l’ajoute à vos produits.' },
+        { icons: ['add'], name: 'Produits d’une catégorie', text: 'Le + à droite du nom d’une catégorie ouvre la liste de ses produits. Touchez + pour en mettre un sur la liste ; s’il y est déjà, sa quantité augmente de 1.' },
         { icons: ['checkbox'], name: 'Cocher', text: 'Cochez un article quand il est dans le panier. Il est barré et passe au bas de sa catégorie.' },
         { badge: 'Qté', name: 'Quantité', text: 'La quantité commence à 1. Écrivez ce que vous voulez : « 6 », « 2 L », « 500 g »…' },
         { icons: ['close'], name: 'Retirer', text: 'Retire l’article de la liste. Le produit reste dans vos réglages.' },

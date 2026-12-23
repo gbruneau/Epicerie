@@ -68,6 +68,8 @@ export default {
   'list.addAria': 'Product to add',
   'list.onList': 'on the list',
   'list.empty': 'The list is empty. Add a product above.',
+  'cp.open': 'Add products from “{name}”',
+  'cp.hint': 'Tap + to put a product on the list, or add 1 to its quantity.',
   'list.remove': 'Remove from the list',
   'list.clearDone': 'Remove checked items',
 
@@ -173,6 +175,7 @@ export default {
       topics: [
         { icons: ['checklist'], name: 'My list', text: 'The list icon at the top of the screen brings you back to your list, wherever you are.' },
         { icons: ['add'], name: 'Add', text: 'Type a product name and tap Add. From the first letters, your products are suggested, ignoring accents and capitals (“map” finds “Maple syrup”). An unknown name opens a window to correct the name and choose its category, then adds it to your products.' },
+        { icons: ['add'], name: 'A category’s products', text: 'The + to the right of a category name opens the list of its products. Tap + to put one on the list; if it is already there, its quantity goes up by 1.' },
         { icons: ['checkbox'], name: 'Check', text: 'Check an item when it is in the cart. It is crossed out and moves to the bottom of its category.' },
         { badge: 'Qty', name: 'Quantity', text: 'The quantity starts at 1. Write whatever you like: “6”, “2 L”, “500 g”…' },
         { icons: ['close'], name: 'Remove', text: 'Removes the item from the list. The product stays in your settings.' },
