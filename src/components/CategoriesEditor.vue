@@ -1,4 +1,5 @@
 <script setup>
+import AppIcon from '@/components/AppIcon.vue'
 import { onBeforeUnmount, ref } from 'vue'
 import {
   addCategory,
@@ -130,13 +131,14 @@ function keyMove(event, category, delta) {
           @keydown.up="keyMove($event, category, -1)"
           @keydown.down="keyMove($event, category, 1)"
         >
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <circle v-for="(p, n) in [[9, 6], [15, 6], [9, 12], [15, 12], [9, 18], [15, 18]]" :key="n" :cx="p[0]" :cy="p[1]" r="1.6" fill="currentColor" />
-          </svg>
+          <AppIcon name="grip" :size="20" />
         </button>
         <input :value="category.name" aria-label="Nom de la catégorie" @change="rename(category, $event)" />
         <span class="count" :title="`${productCount(category.id)} produit(s)`">{{ productCount(category.id) }}</span>
-        <button class="icon danger" title="Supprimer" aria-label="Supprimer" @click="remove(category)">×</button>
+        <button class="icon danger" title="Supprimer" aria-label="Supprimer" @click="remove(category)"
+            >
+              <AppIcon name="close" :size="18" />
+            </button>
       </li>
     </TransitionGroup>
 

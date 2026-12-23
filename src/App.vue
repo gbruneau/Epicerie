@@ -1,9 +1,10 @@
 <script setup>
 import { RouterLink, RouterView, useRoute } from 'vue-router'
-
+import AppIcon from '@/components/AppIcon.vue'
 import { isDark, toggleTheme } from '@/theme'
 
 const route = useRoute()
+const on = (prefix) => route.path.startsWith(prefix)
 </script>
 
 <template>
@@ -13,41 +14,30 @@ const route = useRoute()
       <RouterLink to="/" class="list-link">Liste</RouterLink>
       <button
         type="button"
-        class="theme"
+        class="round"
         :title="isDark ? 'Passer au mode clair' : 'Passer au mode sombre'"
         :aria-label="isDark ? 'Passer au mode clair' : 'Passer au mode sombre'"
         @click="toggleTheme"
       >
         <!-- Sun in dark mode (to go light), moon in light mode (to go dark). -->
-        <svg v-if="isDark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          <circle cx="12" cy="12" r="4.5" fill="currentColor" />
-          <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
-          </g>
-        </svg>
-        <svg v-else viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          <path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z" />
-        </svg>
+        <AppIcon :name="isDark ? 'sun' : 'moon'" />
       </button>
-      <RouterLink
-        to="/reglages"
-        class="gear"
-        :class="{ active: route.path.startsWith('/reglages') }"
-        title="Réglages"
-        aria-label="Réglages"
-      >
-        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-          <path
-            fill="currentColor"
-            d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"
-          />
-        </svg>
+      <RouterLink to="/aide" class="round" :class="{ active: on('/aide') || on('/a-propos') }" title="Aide" aria-label="Aide">
+        <AppIcon name="help" />
+      </RouterLink>
+      <RouterLink to="/reglages" class="round" :class="{ active: on('/reglages') }" title="Réglages" aria-label="Réglages">
+        <AppIcon name="gear" :size="24" />
       </RouterLink>
     </nav>
   </header>
   <main>
     <RouterView />
   </main>
+  <footer class="bottom">
+    <RouterLink to="/aide">Aide</RouterLink>
+    <span aria-hidden="true">·</span>
+    <RouterLink to="/a-propos">À propos</RouterLink>
+  </footer>
 </template>
 
 <style scoped>
@@ -55,7 +45,7 @@ const route = useRoute()
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem;
   padding: 0.75rem 0;
   margin-bottom: 1.25rem;
   border-bottom: 1px solid var(--line);
@@ -71,9 +61,10 @@ h1 a {
 nav {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.15rem;
 }
-nav a {
+nav a,
+nav button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -83,27 +74,36 @@ nav a {
 }
 .list-link {
   padding: 0.4rem 0.85rem;
+  margin-right: 0.15rem;
 }
-.gear,
-.theme {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.round {
   width: 2.5rem;
   height: 2.5rem;
   padding: 0;
-  border-radius: 999px;
   background: transparent;
-  color: var(--muted);
+  color: var(--muted) !important;
 }
-.gear:hover,
-.theme:hover {
-  color: var(--text);
+.round:hover {
+  color: var(--text) !important;
   background: var(--line);
 }
 .list-link.router-link-exact-active,
-.gear.active {
+.round.active {
   background: var(--accent);
-  color: var(--on-accent);
+  color: var(--on-accent) !important;
+}
+.bottom {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 3rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.bottom a {
+  color: var(--muted);
+}
+.bottom a:hover {
+  color: var(--accent);
 }
 </style>

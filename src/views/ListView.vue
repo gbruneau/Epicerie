@@ -1,9 +1,13 @@
 <script setup>
 import { computed, ref } from 'vue'
+import AppIcon from '@/components/AppIcon.vue'
+import ShareBox from '@/components/ShareBox.vue'
+import { ownGroups } from '@/share'
 import {
   addItem,
   addProduct,
   clearDone,
+  newList,
   findProductByName,
   groupedItems,
   removeItem,
@@ -20,6 +24,11 @@ const isNew = computed(() => name.value.trim() !== '' && !match.value)
 const productNames = computed(() => [...state.products].map((p) => p.name).sort((a, b) => a.localeCompare(b, 'fr')))
 const doneCount = computed(() => state.items.filter((i) => i.done).length)
 const leftCount = computed(() => state.items.length - doneCount.value)
+
+function startNewList() {
+  const n = state.items.length
+  if (confirm(`Commencer une nouvelle liste ? Les ${n} article(s) de la liste actuelle seront retirés.`)) newList()
+}
 
 function add() {
   const product = match.value ?? addProduct(name.value, newCategory.value || null)
@@ -54,6 +63,13 @@ function add() {
       </label>
     </form>
 
+    <div v-if="state.items.length" class="toolbar">
+      <ShareBox :groups="ownGroups" />
+      <button type="button" class="secondary with-icon" @click="startNewList">
+        <AppIcon name="newList" :size="18" /> Nouvelle liste
+      </button>
+    </div>
+
     <p v-if="!groupedItems.length" class="empty">
       La liste est vide. Ajoutez un produit ci-dessus.
     </p>
@@ -73,7 +89,7 @@ function add() {
             aria-label="Quantité"
           />
           <button class="icon" title="Retirer de la liste" aria-label="Retirer de la liste" @click="removeItem(item.id)">
-            ×
+            <AppIcon name="close" :size="18" />
           </button>
         </li>
       </ul>
@@ -81,12 +97,20 @@ function add() {
 
     <footer v-if="state.items.length" class="summary">
       <span>{{ leftCount }} à acheter · {{ doneCount }} dans le panier</span>
-      <button v-if="doneCount" class="secondary" @click="clearDone">Retirer les articles cochés</button>
+      <button v-if="doneCount" class="secondary with-icon" @click="clearDone">
+        <AppIcon name="sweep" :size="18" /> Retirer les articles cochés
+      </button>
     </footer>
   </section>
 </template>
 
 <style scoped>
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: -0.5rem 0 1.25rem;
+}
 .add {
   display: flex;
   flex-wrap: wrap;

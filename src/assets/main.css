@@ -128,3 +128,8 @@ button.icon.danger:hover {
 .row input {
   flex: 1 1 10rem;
 }
+.with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}

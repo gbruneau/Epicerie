@@ -63,8 +63,8 @@ export const sortedCategories = computed(() =>
 )
 
 export function setCategorySort(mode) {
-  // Switching to custom keeps what the user was looking at as the starting order.
-  if (mode === 'custom' && state.categorySort === 'alpha') state.categories.sort(byName)
+  // The stored order is always the custom one; alphabetical is only a view of
+  // it, so switching back to custom finds the last custom order unchanged.
   state.categorySort = mode
 }
 
@@ -173,6 +173,11 @@ export function removeItem(id) {
 
 export function clearDone() {
   state.items = state.items.filter((i) => !i.done)
+}
+
+/** Starts a new, empty list (products and categories are kept). */
+export function newList() {
+  state.items = []
 }
 
 export const onList = (productId) => state.items.some((i) => i.productId === productId && !i.done)
