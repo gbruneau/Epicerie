@@ -212,6 +212,7 @@ export default {
         { icons: ['search'], name: 'Products', text: 'The New product button opens a window to give the name and category. The search filters the list, also ignoring accents.' },
         { icons: ['add'], name: 'Add to the list', text: 'A product’s + puts it on your list. If it is already there, its quantity goes up by 1 (“2” becomes “3”, “2 L” becomes “3 L”). A badge shows the quantity on the list.' },
         { icons: ['pencil', 'delete'], name: 'Edit', text: 'The pencil, or tapping the name, opens a window to rename the product, change its category or delete it.' },
+        { icons: ['check', 'close', 'delete'], name: 'Save, cancel, delete', text: 'At the bottom of the windows, ✓ saves (or adds), × closes without changing anything and the bin deletes.' },
         { icons: ['add', 'pencil'], name: 'Categories', text: 'A category’s + opens a window to add a product to it. The pencil (or tapping its name) lets you rename or delete it; its products then move to “Uncategorized”. New category creates one.' },
         { icons: ['sortAlpha'], name: 'Alphabetical order', text: 'Categories are sorted from A to Z.' },
         { icons: ['grip'], name: 'Custom order', text: 'Drag a category by its handle to follow the order of your grocery store’s aisles. This order is kept if you switch to alphabetical.' },

@@ -70,12 +70,14 @@ function backdrop(event) {
       <p v-if="error" class="note error">{{ error }}</p>
 
       <div class="dialog__actions">
-        <button type="submit" class="with-icon" :disabled="!!error">
-          <AppIcon name="check" :size="18" /> {{ t('common.save') }}
+        <button type="submit" class="dialog__btn" :disabled="!!error" :title="t('common.save')" :aria-label="t('common.save')">
+          <AppIcon name="check" :size="22" />
         </button>
-        <button type="button" class="secondary" @click="emit('close')">{{ t('common.cancel') }}</button>
-        <button type="button" class="secondary danger-text with-icon" @click="remove">
-          <AppIcon name="delete" :size="18" /> {{ t('common.delete') }}
+        <button type="button" class="secondary dialog__btn" :title="t('common.cancel')" :aria-label="t('common.cancel')" @click="emit('close')">
+          <AppIcon name="close" :size="22" />
+        </button>
+        <button type="button" class="secondary danger-text dialog__btn" :title="t('common.delete')" :aria-label="t('common.delete')" @click="remove">
+          <AppIcon name="delete" :size="22" />
         </button>
       </div>
     </form>
@@ -99,9 +101,5 @@ select {
 }
 .note.error {
   color: var(--danger);
-}
-.danger-text {
-  color: var(--danger);
-  border-color: var(--danger);
 }
 </style>

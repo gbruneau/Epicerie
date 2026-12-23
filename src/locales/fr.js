@@ -212,6 +212,7 @@ export default {
         { icons: ['search'], name: 'Produits', text: 'Le bouton Nouveau produit ouvre une fenêtre pour donner le nom et la catégorie. La recherche filtre la liste, elle aussi sans tenir compte des accents.' },
         { icons: ['add'], name: 'Ajouter à la liste', text: 'Le + d’un produit le met sur votre liste. S’il y est déjà, sa quantité augmente de 1 (« 2 » devient « 3 », « 2 L » devient « 3 L »). Une pastille montre la quantité sur la liste.' },
         { icons: ['pencil', 'delete'], name: 'Modifier', text: 'Le crayon, ou un toucher sur le nom, ouvre une fenêtre pour renommer le produit, changer sa catégorie ou le supprimer.' },
+        { icons: ['check', 'close', 'delete'], name: 'Enregistrer, annuler, supprimer', text: 'Au bas des fenêtres, ✓ enregistre (ou ajoute), × ferme sans rien changer et la corbeille supprime.' },
         { icons: ['add', 'pencil'], name: 'Catégories', text: 'Le + d’une catégorie ouvre une fenêtre pour y ajouter un produit. Le crayon (ou un toucher sur son nom) permet de la renommer ou de la supprimer ; ses produits passent alors dans « Sans catégorie ». Nouvelle catégorie en crée une.' },
         { icons: ['sortAlpha'], name: 'Ordre alphabétique', text: 'Les catégories sont classées de A à Z.' },
         { icons: ['grip'], name: 'Ordre personnalisé', text: 'Faites glisser une catégorie par sa poignée pour suivre l’ordre des allées de votre épicerie. Cet ordre est conservé si vous passez en ordre alphabétique.' },

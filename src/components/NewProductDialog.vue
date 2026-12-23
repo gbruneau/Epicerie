@@ -70,10 +70,18 @@ function backdrop(event) {
       <p v-else class="note">{{ t(toList ? 'np.willAdd' : 'np.willAddProduct') }}</p>
 
       <div class="dialog__actions">
-        <button type="submit" class="with-icon" :disabled="blocked">
-          <AppIcon :name="toList ? 'checklist' : 'add'" :size="18" /> {{ t(toList ? 'np.addToList' : 'common.add') }}
+        <button
+          type="submit"
+          class="dialog__btn"
+          :disabled="blocked"
+          :title="t(toList ? 'np.addToList' : 'common.add')"
+          :aria-label="t(toList ? 'np.addToList' : 'common.add')"
+        >
+          <AppIcon name="check" :size="22" />
         </button>
-        <button type="button" class="secondary" @click="emit('cancel')">{{ t('common.cancel') }}</button>
+        <button type="button" class="secondary dialog__btn" :title="t('common.cancel')" :aria-label="t('common.cancel')" @click="emit('cancel')">
+          <AppIcon name="close" :size="22" />
+        </button>
       </div>
     </form>
   </dialog>
