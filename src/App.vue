@@ -1,6 +1,8 @@
 <script setup>
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 
+import { isDark, toggleTheme } from '@/theme'
+
 const route = useRoute()
 </script>
 
@@ -9,6 +11,24 @@ const route = useRoute()
     <h1><RouterLink to="/">Épicerie</RouterLink></h1>
     <nav>
       <RouterLink to="/" class="list-link">Liste</RouterLink>
+      <button
+        type="button"
+        class="theme"
+        :title="isDark ? 'Passer au mode clair' : 'Passer au mode sombre'"
+        :aria-label="isDark ? 'Passer au mode clair' : 'Passer au mode sombre'"
+        @click="toggleTheme"
+      >
+        <!-- Sun in dark mode (to go light), moon in light mode (to go dark). -->
+        <svg v-if="isDark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+          <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+          </g>
+        </svg>
+        <svg v-else viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z" />
+        </svg>
+      </button>
       <RouterLink
         to="/reglages"
         class="gear"
@@ -64,12 +84,20 @@ nav a {
 .list-link {
   padding: 0.4rem 0.85rem;
 }
-.gear {
+.gear,
+.theme {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 2.5rem;
   height: 2.5rem;
+  padding: 0;
+  border-radius: 999px;
+  background: transparent;
   color: var(--muted);
 }
-.gear:hover {
+.gear:hover,
+.theme:hover {
   color: var(--text);
   background: var(--line);
 }

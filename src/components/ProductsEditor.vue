@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import {
   addProduct,
   byName,
@@ -40,8 +40,40 @@ function add() {
   }
 }
 
-function rename(product, event) {
-  if (!renameProduct(product.id, event.target.value)) event.target.value = product.name
+// ---- Editing one product (pencil icon) ----------------------------------
+
+const editId = ref(null)
+const editName = ref('')
+const editCategory = ref('')
+const editError = ref('')
+
+async function startEdit(product) {
+  editId.value = product.id
+  editName.value = product.name
+  editCategory.value = product.categoryId ?? ''
+  editError.value = ''
+  await nextTick()
+  const input = document.querySelector('.edit input')
+  input?.focus()
+  input?.select()
+}
+
+function cancelEdit() {
+  editId.value = null
+}
+
+function saveEdit(product) {
+  const name = editName.value.trim()
+  if (!name) {
+    editError.value = 'Le nom ne peut pas être vide.'
+    return
+  }
+  if (name !== product.name && !renameProduct(product.id, name)) {
+    editError.value = `« ${name} » existe déjà.`
+    return
+  }
+  setProductCategory(product.id, editCategory.value)
+  editId.value = null
 }
 
 function remove(product) {
@@ -68,16 +100,45 @@ function remove(product) {
       <h3>{{ group.name }}</h3>
       <ul>
         <li v-for="product in group.products" :key="product.id">
-          <input :value="product.name" aria-label="Nom du produit" @change="rename(product, $event)" />
-          <select
-            :value="product.categoryId ?? ''"
-            aria-label="Catégorie"
-            @change="setProductCategory(product.id, $event.target.value)"
+          <form
+            v-if="editId === product.id"
+            class="edit"
+            @submit.prevent="saveEdit(product)"
+            @keydown.esc="cancelEdit"
           >
-            <option value="">Sans catégorie</option>
-            <option v-for="c in sortedCategories" :key="c.id" :value="c.id">{{ c.name }}</option>
-          </select>
-          <button class="icon danger" title="Supprimer" aria-label="Supprimer" @click="remove(product)">×</button>
+            <input v-model="editName" aria-label="Nom du produit" @input="editError = ''" />
+            <div class="edit__row">
+              <select v-model="editCategory" aria-label="Catégorie">
+                <option value="">Sans catégorie</option>
+                <option v-for="c in sortedCategories" :key="c.id" :value="c.id">{{ c.name }}</option>
+              </select>
+              <button type="submit">Enregistrer</button>
+              <button type="button" class="secondary" @click="cancelEdit">Annuler</button>
+            </div>
+            <p v-if="editError" class="message">{{ editError }}</p>
+          </form>
+          <template v-else>
+            <span class="name">{{ product.name }}</span>
+            <button
+              class="icon"
+              :title="`Modifier « ${product.name} »`"
+              :aria-label="`Modifier « ${product.name} »`"
+              @click="startEdit(product)"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"
+                />
+              </svg>
+            </button>
+            <button
+              class="icon danger"
+              :title="`Supprimer « ${product.name} »`"
+              :aria-label="`Supprimer « ${product.name} »`"
+              @click="remove(product)"
+            >×</button>
+          </template>
         </li>
       </ul>
     </div>
@@ -112,15 +173,32 @@ ul {
 li {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.2rem 0;
+  gap: 0.25rem;
+  padding: 0.15rem 0;
+  border-bottom: 1px solid var(--line);
 }
-li input {
-  flex: 1 1 8rem;
+.name {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0;
+  overflow-wrap: anywhere;
+}
+.edit {
+  flex: 1;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem 0 0.6rem;
+}
+.edit__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.edit__row select {
+  flex: 1 1 10rem;
   min-width: 0;
 }
-li select {
-  flex: 0 1 11rem;
-  min-width: 0;
+.edit .message {
+  margin: 0;
 }
 </style>

@@ -104,6 +104,17 @@ export function moveCategory(id, delta) {
   list.splice(to, 0, category)
 }
 
+/** Moves a category to a position in the custom order (used by drag and drop). */
+export function moveCategoryTo(id, index) {
+  const list = state.categories
+  const from = list.findIndex((c) => c.id === id)
+  if (from < 0) return
+  index = Math.max(0, Math.min(index, list.length - 1))
+  if (index === from) return
+  const [category] = list.splice(from, 1)
+  list.splice(index, 0, category)
+}
+
 export const productCount = (categoryId) => state.products.filter((p) => p.categoryId === categoryId).length
 
 // ---- Products -------------------------------------------------------------

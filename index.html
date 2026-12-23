@@ -2,7 +2,21 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8">
-    <link rel="icon" href="/favicon.ico">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#0b7f86">
+    <script>
+      // Apply the saved light/dark choice before the page is drawn (no flash).
+      (function () {
+        var theme = null
+        try { theme = localStorage.getItem('epicerie:theme') } catch (e) {}
+        var dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+        if (theme) document.documentElement.dataset.theme = theme
+        document.querySelector('meta[name=theme-color]').content = dark ? '#121819' : '#0b7f86'
+      })()
+    </script>
+    <meta name="description" content="Liste d’épicerie classée par catégorie.">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Épicerie</title>
   </head>
